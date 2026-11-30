@@ -1,0 +1,23 @@
+/* Panneau « Alertes urgentes » à droite de la liste des patients */
+.contenu.large { max-width: 1560px; }
+.liste-grille { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.urgences { position: sticky; top: 24px; background: var(--blanc); border: 1px solid var(--trait); border-radius: 14px; padding: 20px; }
+.urgences h2 { font-size: 17px; display: flex; align-items: center; gap: 10px; }
+.urgences-nb { min-width: 26px; padding: 1px 8px; border-radius: 6px; background: var(--corail); color: var(--blanc); font-size: 13px; text-align: center; }
+.urgences ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; max-height: calc(100vh - 220px); overflow-y: auto; }
+.urgence { width: 100%; text-align: left; display: grid; gap: 3px; padding: 12px 14px; border: 1px solid var(--trait); border-left: 4px solid var(--corail); border-radius: 10px; background: var(--blanc); font-weight: 400; }
+.urgence:hover { background: #fdf3f0; }
+.urgence.mrc_confirmee { border-left-color: var(--ambre); }
+.urgence.mrc_confirmee:hover { background: #fdf7ea; }
+.urgence-type { font-size: 12.5px; font-weight: 600; color: var(--corail); }
+.urgence.mrc_confirmee .urgence-type { color: #9a6a00; }
+.urgence strong { font-family: var(--titre); font-weight: 600; font-size: 15px; }
+.urgence small { color: var(--gris); font-size: 13px; line-height: 1.4; }
+.urgences-pied { margin-top: 14px; font-size: 13px; color: var(--gris); }
+@media (max-width: 1200px) {
+  .liste-grille { grid-template-columns: 1fr; }
+  .urgences { position: static; order: -1; }
+  .urgences ul { max-height: none; }
+}
+/* Les pourcentages à une décimale (« 25,9 % ») tiennent sur une ligne */
+.jauge b { width: 64px; flex-shrink: 0; white-space: nowrap; }

@@ -1,0 +1,36 @@
+{
+  "modele": "Régression logistique",
+  "variables": [
+    "age",
+    "homme",
+    "diabete",
+    "hta",
+    "hba1c",
+    "dfg",
+    "systolique"
+  ],
+  "coefficients": {
+    "age": 0.0399,
+    "homme": 0.138,
+    "diabete": 0.4235,
+    "hta": 0.3194,
+    "hba1c": 0.2324,
+    "dfg": -0.0628,
+    "systolique": 0.0227
+  },
+  "intercept": -3.8914,
+  "mediane_hba1c": 6.1,
+  "seuil_alerte": 0.128,
+  "n_apprentissage": 343,
+  "n_test": 148,
+  "auc_test": 0.884,
+  "auc_test_score_fait_main": 0.797,
+  "test_au_seuil": {
+    "signales": 38,
+    "total": 148,
+    "malades": 17,
+    "malades_reperes": 14,
+    "sensibilite": 0.824,
+    "specificite": 0.817
+  }
+}

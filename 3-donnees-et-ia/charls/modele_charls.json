@@ -1,0 +1,56 @@
+{
+  "modele": "Régression logistique (cohorte CHARLS, Chine)",
+  "variables": [
+    "age",
+    "homme",
+    "diabete",
+    "hta",
+    "dfg"
+  ],
+  "coefficients": {
+    "age": 0.0267,
+    "homme": 0.007,
+    "diabete": 0.3034,
+    "hta": 0.1289,
+    "dfg": -0.0696
+  },
+  "intercept": 1.4047,
+  "moyennes_apprentissage": {
+    "age": 58.85,
+    "homme": 0.46,
+    "diabete": 0.15,
+    "hta": 0.4,
+    "dfg": 97.25
+  },
+  "seuil_alerte": 0.04,
+  "horizon": "4 ans (2011 -> 2015)",
+  "n_apprentissage": 4435,
+  "cas_apprentissage": 176,
+  "n_test": 1902,
+  "cas_test": 76,
+  "auc_test": 0.768,
+  "auc_test_ic95": [
+    0.704,
+    0.827
+  ],
+  "auc_validation_croisee": 0.758,
+  "test_au_seuil": {
+    "alertes": 552,
+    "vp": 50,
+    "fn": 26,
+    "fp": 502,
+    "vn": 1324,
+    "sensibilite": 0.658,
+    "specificite": 0.725
+  },
+  "tawam_auc": 0.851,
+  "tawam_au_seuil": {
+    "alertes": 150,
+    "vp": 45,
+    "fn": 11,
+    "fp": 105,
+    "vn": 330,
+    "sensibilite": 0.804,
+    "specificite": 0.759
+  }
+}

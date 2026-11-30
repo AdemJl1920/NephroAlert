@@ -1,0 +1,61 @@
+/* ---------- Espace patient : compléments (langue, messages, courbe, données) ---------- */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+.carnet[dir='rtl'] { font-family: 'IBM Plex Sans Arabic', var(--texte); }
+.carnet[dir='rtl'] h1, .carnet[dir='rtl'] h2 { font-family: 'IBM Plex Sans Arabic', var(--titre); letter-spacing: 0; }
+.carnet[dir='rtl'] .message { box-shadow: inset -4px 0 0 var(--ambre); }
+.carnet[dir='rtl'] .message.urgent { box-shadow: inset -4px 0 0 var(--corail); }
+.carnet[dir='rtl'] .message.calme { box-shadow: inset -4px 0 0 var(--sarcelle); }
+
+.carnet-actions { display: flex; gap: 10px; align-items: center; }
+.langues { display: flex; border: 1px solid var(--trait); border-radius: 8px; overflow: hidden; }
+.langues button { border: 0; border-radius: 0; padding: 7px 12px; font-size: 14px; }
+.langues button.actif { background: var(--encre); color: var(--blanc); }
+
+.carte-patient { background: var(--blanc); border: 1px solid var(--trait); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.carte-patient h2 { margin: 0; }
+.carte-patient small { color: var(--gris); font-size: 13px; }
+.note.centre { text-align: center; }
+.installer { align-self: flex-start; background: var(--papier); border-color: var(--sarcelle); color: var(--encre); }
+
+/* Consentement */
+.consentement h1 { font-size: 24px; }
+.consentement p { margin: 0; color: var(--encre); line-height: 1.6; }
+.case { display: flex; gap: 10px; align-items: center; font-weight: 600; margin-top: 6px; }
+.case input { width: 20px; height: 20px; accent-color: var(--sarcelle); }
+.consentement button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Prochain bilan */
+.prochain-date { margin: 0; font-size: 17px; }
+.prochain-date b { font-family: var(--titre); font-size: 22px; }
+.prochain-date.retard { color: var(--corail); font-weight: 600; }
+
+/* Messages du médecin */
+.messages ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.messages li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--papier); }
+.messages li.non-lu { background: #e3f4f1; }
+.messages em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--sarcelle); }
+.messages button { align-self: flex-start; }
+
+/* Courbe des tensions */
+.courbe-tension { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--trait); }
+.courbe-tension figcaption { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.courbe-tension figcaption span { font-weight: 400; color: var(--gris); }
+.courbe-tension svg { width: 100%; display: block; direction: ltr; }
+.courbe-tension .zone-haute { fill: var(--corail); opacity: .07; }
+.courbe-tension .grille { stroke: var(--papier); }
+.courbe-tension .seuil { stroke: var(--corail); stroke-dasharray: 4 4; }
+.courbe-tension .axe { font-size: 11px; fill: var(--gris); font-family: var(--texte); }
+.courbe-tension .trace { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.courbe-tension .trace.sys { stroke: var(--encre); }
+.courbe-tension .trace.dia { stroke: var(--sarcelle); }
+.courbe-tension .point { fill: var(--blanc); stroke: var(--encre); stroke-width: 2; }
+.courbe-tension .point.haut { stroke: var(--corail); }
+
+/* Saisie à la main : trois champs sur une ligne, même sur un petit téléphone */
+.tension form input { padding: 9px 10px; font-size: 14px; }
+
+@media (max-width: 480px) {
+  .carnet-barre { padding: 12px 14px; }
+  .carnet-barre .logo span { display: none; }
+}

@@ -1,0 +1,84 @@
+/* Onglets provisoires (Évaluation, Règles, Cohorte) */
+.bandeau-provisoire { margin-bottom: 28px; padding: 18px 22px; border-radius: 14px; background: #fbefd2; border: 2px dashed #c98a12; }
+.bandeau-provisoire strong { display: block; font-family: var(--titre); font-size: 20px; color: var(--encre); }
+.bandeau-provisoire p { margin-top: 6px; color: var(--encre-2); max-width: 60em; }
+
+.carte { background: var(--blanc); border: 1px solid var(--trait); border-radius: 14px; padding: 22px; }
+.carte table { width: 100%; border-collapse: collapse; }
+.carte th { text-align: left; font-size: 12.5px; font-weight: 500; color: var(--gris); padding: 6px 8px; border-bottom: 1px solid var(--trait); }
+.carte td { padding: 8px; border-bottom: 1px solid var(--papier); }
+.espace { margin-top: 28px; }
+
+.indicateurs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--encre); color: var(--blanc); border-radius: 14px; padding: 24px 0; margin-bottom: 24px; }
+.indicateurs div { display: flex; flex-direction: column; gap: 2px; padding: 0 24px; border-left: 1px solid var(--encre-2); }
+.indicateurs div:first-child { border-left: 0; }
+.indicateurs b { font-family: var(--titre); font-size: 30px; color: var(--sarcelle); font-variant-numeric: tabular-nums; }
+.indicateurs span { font-weight: 600; }
+.indicateurs small { color: #8fb0b7; font-size: 12.5px; }
+
+.explic-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.roc { width: 100%; max-width: 420px; display: block; }
+.roc-fond { fill: var(--papier); }
+.roc-hasard { stroke: var(--gris); stroke-dasharray: 4 4; }
+.roc-courbe { fill: none; stroke: var(--sarcelle); stroke-width: 3; stroke-linejoin: round; }
+.roc-seuil { fill: var(--corail); stroke: var(--blanc); stroke-width: 2; }
+.roc-texte-seuil { font-size: 12px; font-weight: 600; fill: var(--corail); }
+.roc-axe { font-size: 12px; fill: var(--gris); }
+
+.matrice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.matrice div { border-radius: 12px; padding: 16px 18px; font-weight: 500; color: var(--encre-2); display: flex; flex-direction: column; }
+.matrice b { font-family: var(--titre); font-size: 28px; color: var(--encre); }
+.m-bon { background: #d3f2ec; } .m-grave { background: #fce4de; } .m-grave b { color: var(--corail); } .m-moyen { background: #fbefd2; } .m-neutre { background: var(--papier); }
+
+.regles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.regle { display: flex; flex-direction: column; gap: 10px; }
+.regle-ia { border: 2px solid #6e5ce6; }
+.regle-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.regle-tete h2 { margin: 0; }
+.puce { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.puce.sarcelle { background: #d3f2ec; color: var(--encre); } .puce.ambre { background: #fbefd2; color: var(--encre); } .puce.corail { background: #fce4de; color: var(--corail); }
+.condition { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; background: var(--papier); padding: 10px 12px; border-radius: 8px; }
+.regle-qui { font-size: 13.5px; color: var(--gris); }
+button.lien { align-self: flex-start; border: 0; background: none; padding: 0; color: var(--sarcelle); font-weight: 600; font-size: 13.5px; }
+.json { margin: 0; font-size: 12px; background: var(--encre); color: #d3f2ec; padding: 14px; border-radius: 10px; overflow-x: auto; }
+
+.filtres { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.filtres label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.filtres input { width: auto; }
+.tableau-defilant { max-height: 620px; overflow: auto; padding: 0; }
+.tableau-defilant th { position: sticky; top: 0; background: var(--blanc); }
+.tableau-defilant td, .tableau-defilant th { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ligne-mrc td { background: #fdf1ee; }
+
+@media (max-width: 900px) {
+  .indicateurs, .explic-grille, .regles { grid-template-columns: 1fr; }
+  .indicateurs div { border-left: 0; padding: 8px 20px; }
+}
+
+/* Titre de groupe dans la barre latérale */
+.rail-titre { margin: 20px 12px 6px; font-size: 12px; font-weight: 600; color: #8fb0b7; }
+.espace-haut { margin-top: 16px; }
+
+/* Onglet Cohorte CHARLS */
+.flux { list-style: none; margin: 8px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; counter-reset: none; }
+.flux li { flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--papier); position: relative; }
+.flux li b { font-family: var(--titre); font-size: 24px; font-variant-numeric: tabular-nums; }
+.flux li span { font-size: 13px; color: var(--encre-2); }
+.flux li.flux-final { background: #fce4de; }
+.flux li.flux-final b { color: var(--corail); }
+.barres { display: grid; gap: 12px; margin-top: 8px; }
+.barre-ligne { display: grid; grid-template-columns: 130px 1fr 56px 74px; gap: 10px; align-items: center; font-size: 14px; }
+.barre-piste { height: 10px; border-radius: 5px; background: var(--papier); overflow: hidden; }
+.barre-piste span { display: block; height: 100%; border-radius: 5px; background: var(--corail); }
+.barre-ligne b { text-align: right; font-variant-numeric: tabular-nums; }
+.barre-ligne small { color: var(--gris); font-variant-numeric: tabular-nums; }
+.etalonnage { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; height: 180px; margin-top: 12px; }
+.etal-groupe { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.etal-groupe small { font-size: 11.5px; color: var(--gris); white-space: nowrap; }
+.etal-barres { flex: 1; width: 100%; display: flex; gap: 4px; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--trait); }
+.etal-barres span { width: 40%; border-radius: 4px 4px 0 0; min-height: 2px; }
+.etal-predit { background: var(--encre); }
+.etal-observe { background: var(--sarcelle); }
+.legende { margin-top: 12px; font-size: 13px; color: var(--gris); display: flex; gap: 8px; align-items: center; }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+@media (max-width: 900px) { .barre-ligne { grid-template-columns: 100px 1fr 50px; } .barre-ligne small { display: none; } }

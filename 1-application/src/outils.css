@@ -1,0 +1,140 @@
+/* ---------- Fiche patient : colonne de gauche en plusieurs cartes ---------- */
+.fiche-gauche { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+/* Saisie du bilan : créatinine -> DFG calculé */
+.form-bilan { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.form-bilan label { width: 100%; font-size: 13px; font-weight: 500; color: var(--gris); }
+.form-bilan input { width: 160px; }
+.form-bilan button:disabled { opacity: .5; cursor: not-allowed; }
+.dfg-calcule { width: 100%; font-size: 13px; color: var(--gris); }
+.dfg-calcule b { color: var(--encre); font-size: 15px; }
+
+/* ---------- Tableau KDIGO ---------- */
+.kdigo-resume { margin: 0 0 12px; }
+.kdigo-resume small { color: var(--gris); }
+.kdigo-mot { font-weight: 600; }
+.kdigo-mot.n0 { color: #1c8a4a; } .kdigo-mot.n1 { color: #9a7a00; } .kdigo-mot.n2 { color: #c4621a; } .kdigo-mot.n3 { color: #c0392b; }
+.fiche .kdigo-grille { width: 100%; border-collapse: separate; border-spacing: 4px; margin: 0 0 8px; table-layout: fixed; }
+.fiche .kdigo-grille th { font-size: 12.5px; font-weight: 600; color: var(--encre); text-align: center; padding: 2px; border: 0; }
+.fiche .kdigo-grille thead th:first-child { width: 74px; }
+.fiche .kdigo-grille tbody th { text-align: left; }
+.kdigo-grille th small { display: block; font-weight: 400; color: var(--gris); font-size: 11px; }
+.fiche .kdigo-grille td { height: 30px; border-radius: 6px; border: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--blanc); padding: 0; }
+.kdigo-grille td.n0 { background: #7cc59a; } .kdigo-grille td.n1 { background: #f3d36b; }
+.kdigo-grille td.n2 { background: #f0a259; } .kdigo-grille td.n3 { background: #e06a5a; }
+.kdigo-grille td:not(.ici) { opacity: .45; }
+.kdigo-grille td.ici { outline: 3px solid var(--encre); outline-offset: 1px; color: var(--encre); }
+
+/* ---------- KFRE, dans le bloc sombre du score ---------- */
+.kfre { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--encre-2); }
+.score .kfre p { margin: 0 0 10px; color: #c5d8dc; font-size: 13px; }
+.kfre-chiffres { display: flex; gap: 28px; }
+.kfre-chiffres div { display: flex; flex-direction: column; }
+.kfre-chiffres b { font-family: var(--titre); font-size: 34px; line-height: 1.1; color: #ff8a75; }
+.kfre-chiffres span { font-size: 13px; color: #8fb0b7; }
+.kfre small { display: block; margin-top: 10px; font-size: 12.5px; color: var(--blanc); }
+
+/* ---------- Simulateur « Et si ? » ---------- */
+.simulateur label { display: grid; gap: 4px; margin: 12px 0; font-size: 14px; }
+.simulateur label small { color: var(--gris); }
+.simulateur input[type=range] { width: 100%; accent-color: var(--sarcelle); padding: 0; border: 0; }
+.bascules { display: flex; gap: 8px; flex-wrap: wrap; }
+.bascules button { font-size: 13.5px; padding: 6px 12px; }
+.bascules button.active { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.sim-resultat { display: flex; align-items: center; gap: 16px; margin: 18px 0 10px; padding: 14px 18px; border-radius: 12px; background: var(--papier); flex-wrap: wrap; }
+.sim-resultat div { display: flex; flex-direction: column; }
+.sim-resultat small { font-size: 12px; color: var(--gris); }
+.sim-resultat b { font-family: var(--titre); font-size: 26px; color: var(--sarcelle); }
+.sim-resultat div.moyen b { color: var(--ambre); }
+.sim-resultat div.haut b { color: var(--corail); }
+.sim-resultat > span { color: var(--gris); font-size: 20px; }
+.sim-resultat em { font-style: normal; font-weight: 600; font-size: 14px; color: var(--gris); margin-left: auto; }
+.sim-resultat em.hausse { color: var(--corail); }
+.sim-resultat em.baisse { color: var(--sarcelle); }
+
+/* ---------- Synthèse du dossier ---------- */
+.synthese h3 { font-family: var(--titre); font-size: 13.5px; font-weight: 600; margin: 14px 0 6px; color: var(--encre); }
+.synthese h2 + h3 { margin-top: 0; }
+.synthese ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; line-height: 1.5; }
+.synthese ul.points li::marker { content: '? '; color: var(--sarcelle); font-weight: 700; }
+.synthese small { display: block; margin-top: 14px; font-size: 12px; color: var(--gris); }
+
+/* ---------- Courrier au néphrologue ---------- */
+.courrier { display: flex; flex-direction: column; gap: 12px; }
+.courrier h2 { margin-bottom: 0; }
+.courrier textarea { width: 100%; font: 14px/1.6 var(--texte); color: var(--encre); padding: 14px; border: 1px solid var(--trait); border-radius: 10px; background: var(--papier); resize: vertical; }
+.courrier .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.courrier button:disabled { opacity: .6; cursor: wait; }
+
+/* ---------- Message au patient ---------- */
+.message-patient { display: flex; flex-direction: column; gap: 10px; }
+.message-patient h2 { margin-bottom: 0; }
+.message-patient form { display: flex; flex-direction: column; gap: 8px; }
+.message-patient textarea { width: 100%; font: 14px/1.5 var(--texte); color: var(--encre); padding: 12px; border: 1px solid var(--trait); border-radius: 10px; resize: vertical; }
+.message-patient .actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.message-patient .actions small { color: var(--gris); font-size: 12.5px; }
+.message-patient button:disabled { opacity: .5; cursor: not-allowed; }
+.message-patient .succes { margin: 0; color: var(--sarcelle); font-weight: 600; font-size: 14px; }
+.historique-messages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.historique-messages li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--papier); font-size: 14px; }
+.historique-messages small { color: var(--gris); font-size: 12px; }
+
+/* ---------- Liste : recherche et filtres ---------- */
+.filtres-liste { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.filtres-liste input { width: 220px; }
+.filtres-liste button { font-size: 13.5px; padding: 6px 12px; border-radius: 999px; }
+.filtres-liste button small { color: var(--gris); margin-left: 2px; }
+.filtres-liste button.actif { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.filtres-liste button.actif small { color: #c5d8dc; }
+.registre .aucun { padding: 20px 22px; margin: 0; }
+
+/* ---------- Annonce temps réel ---------- */
+.annonce { position: fixed; right: 24px; bottom: 24px; z-index: 20; max-width: 380px; padding: 14px 18px; border-radius: 12px; background: var(--encre); color: var(--blanc); font-weight: 500; box-shadow: 0 8px 28px rgba(6, 44, 58, .28); border-left: 4px solid var(--sarcelle); }
+@media (prefers-reduced-motion: no-preference) {
+  .annonce { animation: arrivee .25s ease-out; }
+  @keyframes arrivee { from { transform: translateY(12px); opacity: 0; } }
+}
+
+/* ---------- Tableau de bord ---------- */
+.indicateurs-pilotage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.indicateurs-pilotage div { background: var(--blanc); border: 1px solid var(--trait); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; }
+.indicateurs-pilotage b { font-family: var(--titre); font-size: 32px; line-height: 1.1; }
+.indicateurs-pilotage span { font-size: 14px; color: var(--gris); }
+.indicateurs-pilotage small { font-size: 12.5px; color: var(--gris); }
+.indicateurs-pilotage .attention b { color: var(--corail); }
+.grille-pilotage { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.carte-pilotage { background: var(--blanc); border: 1px solid var(--trait); border-radius: 14px; padding: 22px; }
+.carte-pilotage.large { grid-column: 1 / -1; }
+.carte-pilotage h2 { font-size: 17px; margin-bottom: 14px; }
+.barres-pilotage { display: grid; gap: 10px; }
+.bp-ligne { display: grid; grid-template-columns: 200px 1fr 36px; gap: 12px; align-items: center; font-size: 14px; }
+.bp-ligne b { text-align: right; font-variant-numeric: tabular-nums; }
+.bp-piste { height: 12px; border-radius: 6px; background: var(--papier); overflow: hidden; }
+.bp-piste span { display: block; height: 100%; border-radius: 6px; background: var(--encre-2); min-width: 2px; }
+.bp-piste .mrc, .bp-piste .eleve { background: var(--corail); }
+.bp-piste .moyen { background: var(--ambre); }
+.bp-piste .faible { background: var(--sarcelle); }
+.bp-piste .gris { background: #a9b9bc; }
+
+/* ---------- Journal des décisions ---------- */
+.journal { background: var(--blanc); border: 1px solid var(--trait); border-radius: 14px; overflow: hidden; }
+.journal-tete, .journal-ligne { display: grid; grid-template-columns: 130px 110px 160px 1fr 90px; gap: 16px; align-items: center; padding: 12px 22px; }
+.journal-tete { font-size: 12.5px; color: var(--gris); font-weight: 500; border-bottom: 1px solid var(--trait); }
+.journal-ligne { width: 100%; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid var(--trait); font-weight: 400; font-size: 14px; }
+.journal-ligne:last-child { border-bottom: 0; }
+.journal-ligne:hover { background: #f5faf9; }
+.journal-ligne strong { font-family: var(--titre); font-weight: 600; }
+.journal-alerte { display: flex; flex-direction: column; }
+.journal-alerte small { color: var(--gris); font-size: 12.5px; }
+.decision { font-weight: 600; font-size: 13px; }
+.decision.validee { color: var(--sarcelle); }
+.decision.rejetee { color: #93a5a9; }
+
+@media (max-width: 900px) {
+  .indicateurs-pilotage, .grille-pilotage { grid-template-columns: 1fr 1fr; }
+  .bp-ligne { grid-template-columns: 130px 1fr 30px; }
+  .journal-tete { display: none; }
+  .journal-ligne { grid-template-columns: 1fr 1fr; }
+}
+.liste-grille + .note { margin-top: 16px; }
+.liste-grille .grille-pilotage { align-content: start; }

@@ -1,0 +1,147 @@
+{
+  "flux": [
+    {
+      "etape": "Prise de sang en 2011",
+      "n": 11847
+    },
+    {
+      "etape": "45 ans et plus, avec créatinine et tension",
+      "n": 9635
+    },
+    {
+      "etape": "Rein encore normal en 2011 (DFG ≥ 60)",
+      "n": 9396
+    },
+    {
+      "etape": "Revus avec une prise de sang en 2015",
+      "n": 6337
+    },
+    {
+      "etape": "MRC apparue entre 2011 et 2015",
+      "n": 252
+    }
+  ],
+  "exclus_mrc_2011": 239,
+  "caracteristiques": {
+    "age_moyen": 58.9,
+    "age_et": 8.7,
+    "hommes": 45.6,
+    "diabete": 14.5,
+    "hta": 40.4,
+    "dfg_moyen": 97.1
+  },
+  "par_terrain": [
+    {
+      "groupe": "Diabète et HTA",
+      "n": 508,
+      "cas": 35,
+      "taux": 6.9
+    },
+    {
+      "groupe": "Diabète seul",
+      "n": 414,
+      "cas": 16,
+      "taux": 3.9
+    },
+    {
+      "groupe": "HTA seule",
+      "n": 2054,
+      "cas": 105,
+      "taux": 5.1
+    },
+    {
+      "groupe": "Ni l'un ni l'autre",
+      "n": 3361,
+      "cas": 96,
+      "taux": 2.9
+    }
+  ],
+  "par_age": [
+    {
+      "groupe": "45 – 54 ans",
+      "n": 2092,
+      "cas": 36,
+      "taux": 1.7
+    },
+    {
+      "groupe": "55 – 64 ans",
+      "n": 2637,
+      "cas": 92,
+      "taux": 3.5
+    },
+    {
+      "groupe": "65 – 74 ans",
+      "n": 1296,
+      "cas": 90,
+      "taux": 6.9
+    },
+    {
+      "groupe": "75 ans et plus",
+      "n": 312,
+      "cas": 34,
+      "taux": 10.9
+    }
+  ],
+  "par_dfg": [
+    {
+      "groupe": "60 – 74",
+      "n": 409,
+      "cas": 104,
+      "taux": 25.4
+    },
+    {
+      "groupe": "75 – 89",
+      "n": 1154,
+      "cas": 49,
+      "taux": 4.2
+    },
+    {
+      "groupe": "90 – 104",
+      "n": 3031,
+      "cas": 73,
+      "taux": 2.4
+    },
+    {
+      "groupe": "105 et plus",
+      "n": 1743,
+      "cas": 26,
+      "taux": 1.5
+    }
+  ],
+  "etalonnage": [
+    {
+      "groupe": "1",
+      "predit": 0.7,
+      "observe": 0.8,
+      "n": 383
+    },
+    {
+      "groupe": "2",
+      "predit": 1.4,
+      "observe": 1.6,
+      "n": 378
+    },
+    {
+      "groupe": "3",
+      "predit": 2.3,
+      "observe": 3.7,
+      "n": 380
+    },
+    {
+      "groupe": "4",
+      "predit": 4.0,
+      "observe": 2.4,
+      "n": 380
+    },
+    {
+      "groupe": "5",
+      "predit": 11.7,
+      "observe": 11.5,
+      "n": 381
+    }
+  ],
+  "mesures": {
+    "creatinine_2011": 0.746,
+    "creatinine_2015": 0.759
+  }
+}

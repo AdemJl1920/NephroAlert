@@ -1,0 +1,129 @@
+/* mobile.css : l'adaptation aux téléphones et tablettes.
+   Chargé en dernier (après index.css) pour l'emporter sur les autres feuilles de style.
+   Tablette et téléphone : sous 900 px. Petit téléphone : sous 480 px. */
+
+/* Le bouton ☰ : caché sur ordinateur, où la barre latérale est toujours visible */
+.rail-haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.burger { display: none; }
+
+@media (max-width: 900px) {
+  /* ---------- Connexion ---------- */
+  .accueil { grid-template-columns: 1fr; min-height: 100dvh; }
+  .accueil-marque, .accueil-choix { padding: 32px 22px; }
+  .accueil-marque h1 { font-size: 30px; margin-top: 12px; }
+  .accueil-marque p { font-size: 15.5px; }
+  .connexion input { width: 100%; }
+
+  /* ---------- Espace médecin : barre du haut + menu ☰ ---------- */
+  .cabinet { grid-template-columns: minmax(0, 1fr); }
+  .contenu { min-width: 0; }
+  .rail { position: sticky; top: 0; z-index: 30; height: auto; padding: 10px 16px; gap: 0; }
+  .rail .logo { padding: 0; }
+  .rail nav, .rail-pied { display: none; }
+
+  .rail .burger { display: flex; flex-direction: column; justify-content: center; gap: 5px; flex: 0 0 44px; width: 44px; height: 44px; padding: 0 11px; background: none; border: 1px solid #3d6d7c; border-radius: 10px; }
+  .rail .burger span { display: block; width: 100%; height: 2px; border-radius: 2px; background: var(--blanc); }
+
+  /* Menu ouvert : il prend tout l'écran, onglets en haut, déconnexion tout en bas */
+  .rail.ouvert { position: fixed; inset: 0; height: 100dvh; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); gap: 18px; overflow-y: auto; }
+  .rail.ouvert nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .rail.ouvert nav button { padding: 14px 14px; font-size: 16.5px; border-radius: 10px; }
+  .rail.ouvert .rail-titre { margin: 18px 14px 6px; }
+  .rail.ouvert .rail-pied { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; font-size: 14px; }
+  .rail.ouvert .rail-pied span { padding: 0 4px; }
+  .rail.ouvert .rail-pied button { text-align: center; padding: 13px; font-size: 16px; color: var(--blanc); border: 1px solid #3d6d7c; border-radius: 10px; }
+  /* Les trois traits deviennent une croix */
+  .rail.ouvert .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .rail.ouvert .burger span:nth-child(2) { opacity: 0; }
+  .rail.ouvert .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  body.menu-ouvert { overflow: hidden; }
+
+  /* ---------- Contenu ---------- */
+  .contenu { padding: 22px 16px 48px; }
+  h1 { font-size: 25px; }
+  .resume { font-size: 15px; margin-bottom: 20px; }
+
+  /* Liste des patients : une carte par patient */
+  .filtres-liste { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+  .filtres-liste input { flex: 0 0 180px; }
+  .filtres-liste button { flex: 0 0 auto; white-space: nowrap; }
+  .registre-tete { display: none; }
+  /* Nom + alertes à valider / terrain + dernier DFG / jauge de risque */
+  .ligne { grid-template-columns: 1fr auto; grid-template-areas: 'qui compte' 'puces chiffre' 'jauge jauge'; gap: 8px 12px; padding: 14px 16px; }
+  .ligne .qui { grid-area: qui; }
+  .ligne .puces { grid-area: puces; }
+  .ligne .chiffre { grid-area: chiffre; justify-self: end; font-size: 15px; }
+  .ligne .chiffre::before { content: 'DFG '; font-size: 13px; font-weight: 400; color: var(--gris); }
+  .ligne .jauge { grid-area: jauge; }
+  .ligne .compte { grid-area: compte; justify-self: end; align-self: start; }
+  .ligne .compte::before { content: 'À valider : '; font-weight: 500; }
+
+  /* Fiche patient : une seule colonne */
+  /* Les deux colonnes se fondent en une seule ; le score de risque passe en premier */
+  .fiche { display: flex; flex-direction: column; gap: 16px; }
+  .fiche-gauche, .fiche-cote { display: contents; }
+  .fiche section.score { order: -1; }
+  /* Courbe du DFG : textes agrandis (le dessin est réduit de moitié sur un téléphone) */
+  .courbe .axe, .courbe .zone-nom { font-size: 19px; }
+  .courbe .valeur { font-size: 22px; }
+  .fiche section { padding: 18px 16px; }
+  .fiche-tete { margin-bottom: 18px; gap: 8px 12px; }
+  .export-fhir { margin-left: 0; width: 100%; }
+  .score-valeur { font-size: 56px; }
+  .form-bilan input { flex: 1 1 130px; width: auto; }
+  .form-bilan button { flex: 1 1 100%; }
+  .alerte .actions button { flex: 1; }
+  .message-patient .actions { flex-wrap: wrap; }
+  .message-patient .actions button { flex: 1 1 100%; }
+  .courrier .actions button { flex: 1 1 auto; }
+
+  /* Tableaux larges : ils défilent de côté au lieu de déborder de l'écran */
+  .fiche table:not(.kdigo-grille), .tableau-import, .carte table { display: block; overflow-x: auto; white-space: nowrap; }
+
+  /* Tableau de bord */
+  .indicateurs-pilotage { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .indicateurs-pilotage div { padding: 14px; }
+  .indicateurs-pilotage b { font-size: 26px; }
+  .indicateurs-pilotage span { font-size: 13px; line-height: 1.35; }
+  .grille-pilotage { grid-template-columns: 1fr; gap: 16px; }
+  .carte-pilotage { padding: 18px 16px; }
+  .bp-ligne { grid-template-columns: minmax(0, 1.3fr) 1fr 28px; gap: 10px; font-size: 13.5px; line-height: 1.3; }
+  .liste-grille { gap: 16px; }
+
+  /* Journal */
+  .journal-ligne { padding: 12px 16px; gap: 4px 12px; }
+
+  /* Import et rappels */
+  .carte-echange { padding: 18px 16px; }
+  .carte-echange .actions > * { flex: 1 1 auto; text-align: center; justify-content: center; }
+
+  /* Onglets « Pour comprendre » */
+  .bandeau-provisoire { padding: 14px 16px; }
+  .carte { padding: 18px 16px; }
+  .etalonnage { gap: 6px; }
+  .etal-groupe small { white-space: normal; text-align: center; font-size: 10.5px; }
+  .matrice b { font-size: 22px; }
+
+  /* Annonce temps réel : en bas, sur toute la largeur */
+  .annonce { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: none; }
+}
+
+@media (max-width: 480px) {
+  .indicateurs-pilotage small { display: none; }
+  .fiche .kdigo-grille thead th:first-child { width: 48px; }
+  .fiche .kdigo-grille th small { display: none; }
+  .fiche .kdigo-grille td { height: 26px; font-size: 10.5px; }
+  .score ul.contributions li { grid-template-columns: 1.2fr 1fr; font-size: 12.5px; }
+
+  /* Espace patient */
+  .carnet-barre { padding: 10px 14px; }
+  .carnet-barre .logo span { display: none; }
+  .carnet main { padding: 18px 14px 48px; gap: 14px; }
+  .tension-valeur { font-size: 52px; }
+  .carte-patient, .tension, .conseils { padding: 18px 16px; }
+  .courbe-tension .axe { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .burger span { transition: transform .2s, opacity .2s; }
+}
