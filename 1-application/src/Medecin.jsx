@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Logo } from './App';
 import { chargerTout, synchroniserAlertes, deciderAlerte, ajouterBilan } from './donnees';
 import { MODELE } from './modeleIA';
@@ -13,6 +14,16 @@ import { bundleFhir, telechargerJson } from './fhir';
 
 // Onglet CHARLS : chargé seulement en local (npm run dev), jamais dans la version en ligne.
 const CohorteCharls = import.meta.env.DEV ? lazy(() => import('./CohorteCharls')) : null;
+// Changer d'écran en douceur (View Transitions) : le navigateur photographie l'écran avant,
+// applique le changement, puis anime le passage de l'ancien au nouveau (animations dans yaqadha.css).
+// flushSync force React à afficher le nouvel écran tout de suite, pendant la transition.
+// Navigateur trop ancien ou « réduire les animations » activé : changement immédiat, comme avant.
+function enTransition(changer) {
+  const sansAnimation = !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (sansAnimation) { changer(); return; }
+  document.startViewTransition(() => flushSync(changer));
+}
+
 const terrain = p => [p.diabete && 'Diabète', p.hta && 'HTA'].filter(Boolean);
 const enAttente = p => p.alertes.filter(a => a.statut === 'en_attente').length;
 
@@ -65,8 +76,9 @@ export default function Medecin({ quitter }) {
 
   // Sur téléphone, les onglets sont rangés derrière le bouton ☰ : choisir un onglet referme le menu
   const [menuOuvert, setMenuOuvert] = useState(false);
-  const aller = v => { setVue(v); setMenuOuvert(false); window.scrollTo(0, 0); };
-  const ouvrirDepuis = id => { aller('patients'); setChoisi(id); };
+  // aller(onglet, en plus) : change d'onglet ; « en plus » regroupe un autre changement dans la même animation
+  const aller = (v, enPlus) => enTransition(() => { setVue(v); enPlus?.(); setMenuOuvert(false); window.scrollTo(0, 0); });
+  const ouvrirDepuis = id => aller('patients', () => setChoisi(id));
   useEffect(() => {
     if (!menuOuvert) return;
     const fermer = e => { if (e.key === 'Escape') setMenuOuvert(false); };
@@ -87,7 +99,7 @@ export default function Medecin({ quitter }) {
         </div>
         <nav id="menu-medecin">
           <button className={vue === 'tableau' ? 'actif' : ''} onClick={() => aller('tableau')}>Tableau de bord</button>
-          <button className={vue === 'patients' && !patient ? 'actif' : ''} onClick={() => { aller('patients'); setChoisi(null); }}>Patients à risque</button>
+          <button className={vue === 'patients' && !patient ? 'actif' : ''} onClick={() => aller('patients', () => setChoisi(null))}>Patients à risque</button>
           <button className={vue === 'journal' ? 'actif' : ''} onClick={() => aller('journal')}>Journal des décisions</button>
           <button className={vue === 'rappels' ? 'actif' : ''} onClick={() => aller('rappels')}>Rappels aux patients</button>
           <button className={vue === 'import' ? 'actif' : ''} onClick={() => aller('import')}>Import du laboratoire</button>
@@ -107,8 +119,8 @@ export default function Medecin({ quitter }) {
       <main className={vue === 'tableau' ? 'contenu large' : 'contenu'}>
         {erreur && <p className="erreur">La base ne répond pas : {erreur}</p>}
         {!erreur && !patients && <p className="attente">Chargement des dossiers…</p>}
-        {vue === 'patients' && patients && !patient && <Liste patients={patients} ouvrir={setChoisi} />}
-        {vue === 'patients' && patient && <Fiche patient={patient} retour={() => setChoisi(null)} rafraichir={rafraichir} />}
+        {vue === 'patients' && patients && !patient && <Liste patients={patients} ouvrir={id => enTransition(() => { setChoisi(id); window.scrollTo(0, 0); })} />}
+        {vue === 'patients' && patient && <Fiche patient={patient} retour={() => enTransition(() => setChoisi(null))} rafraichir={rafraichir} />}
         {vue === 'tableau' && patients && <TableauDeBord patients={patients} urgences={<AlertesUrgentes patients={patients} ouvrir={ouvrirDepuis} />} />}
         {vue === 'journal' && patients && <Journal patients={patients} ouvrir={ouvrirDepuis} />}
         {vue === 'rappels' && patients && <Rappels patients={patients} rafraichir={rafraichir} />}

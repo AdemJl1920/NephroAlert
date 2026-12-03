@@ -172,3 +172,30 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline-color:
 }
 body, .accueil, .contenu, .carnet { background-image: var(--motif-clair); background-size: 140px 140px; }
 .cabinet, .rail, .accueil-marque, .carnet-barre { background-image: var(--motif-fonce); background-size: 140px 140px; }
+
+/* ---------- 13. Transitions fluides entre les onglets ----------
+   Le passage d'un écran à l'autre est animé par le navigateur (View Transitions, déclenché dans Medecin.jsx) :
+   - le contenu sort en fondu, le nouveau arrive en glissant légèrement vers le haut ;
+   - la pastille blanche de l'onglet actif glisse jusqu'au nouvel onglet.
+   Pour changer la vitesse : modifier les durées (ms) ci-dessous. */
+.rail button { transition: background-color .2s, color .2s; }
+.rail button.actif { view-transition-name: onglet-actif; }
+.contenu { view-transition-name: contenu; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(contenu) { animation: 150ms ease-in both yq-sortie; }
+::view-transition-new(contenu) { animation: 320ms cubic-bezier(.2, .8, .2, 1) 60ms both yq-entree; }
+::view-transition-group(onglet-actif) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+/* Pendant l'animation, le panneau garde son fond clair (sinon le teal de la barre transparaît) */
+::view-transition-group(contenu) { background: var(--fond) var(--motif-clair); background-size: 140px 140px; border-radius: 36px 0 0 36px; overflow: hidden; }
+/* Le texte de la pastille : l'ancien s'efface vite, puis le nouveau apparaît (pas de superposition) */
+::view-transition-old(onglet-actif) { animation: 120ms ease-out both yq-fondu; }
+::view-transition-new(onglet-actif) { animation: 200ms ease-in 120ms both yq-apparition; }
+@keyframes yq-fondu { to { opacity: 0; } }
+@keyframes yq-apparition { from { opacity: 0; } }
+@keyframes yq-sortie { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes yq-entree { from { opacity: 0; transform: translateY(14px); } }
+/* Sur téléphone, le menu ☰ prend tout l'écran : on garde seulement l'animation du contenu */
+@media (max-width: 900px) {
+  .rail button.actif { view-transition-name: none; }
+  ::view-transition-group(contenu) { border-radius: 0; }
+}
