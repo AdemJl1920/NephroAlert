@@ -1,7 +1,7 @@
-// sw.js : le « service worker » qui rend NéphroAlert installable et utilisable avec un réseau faible.
+// sw.js : le « service worker » qui rend Yaqadha installable et utilisable avec un réseau faible.
 // Règle simple : l'application (pages, scripts, styles, icônes) est gardée en cache ;
 // les données médicales (Supabase) ne sont JAMAIS mises en cache, elles viennent toujours du serveur.
-const CACHE = 'nephroalert-v1';
+const CACHE = 'yaqadha-v2'; // nouveau nom : les téléphones jettent l'ancien cache et prennent le nouveau style
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/icone-192.png'])));

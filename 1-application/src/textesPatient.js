@@ -57,7 +57,7 @@ export const TEXTES = {
 
     consentTitre: 'Avant de commencer',
     consentTexte: [
-      'NéphroAlert conserve vos mesures de tension, vos résultats d\'analyses et vos traitements pour aider votre médecin à protéger vos reins.',
+      'Yaqadha conserve vos mesures de tension, vos résultats d\'analyses et vos traitements pour aider votre médecin à protéger vos reins.',
       'Seuls vous et votre médecin pouvez voir ces données. Elles ne sont ni vendues ni partagées.',
       'Vous pouvez à tout moment demander à votre médecin l\'accès à votre dossier ou la suppression de vos données.',
       'Conformément à la loi tunisienne n° 2004-63 sur la protection des données à caractère personnel.',
@@ -119,7 +119,7 @@ export const TEXTES = {
 
     consentTitre: 'قبل البدء',
     consentTexte: [
-      'يحتفظ NéphroAlert بقياسات ضغط دمك ونتائج تحاليلك وأدويتك لمساعدة طبيبك على حماية كليتيك.',
+      'يحتفظ تطبيق يقظة بقياسات ضغط دمك ونتائج تحاليلك وأدويتك لمساعدة طبيبك على حماية كليتيك.',
       'لا يطّلع على هذه البيانات أحد غيرك وغير طبيبك. لا تُباع ولا تُشارك.',
       'يمكنك في أي وقت أن تطلب من طبيبك الاطلاع على ملفك أو حذف بياناتك.',
       'وفقًا للقانون الأساسي التونسي عدد 63 لسنة 2004 المتعلق بحماية المعطيات الشخصية.',

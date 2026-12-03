@@ -111,7 +111,7 @@ export function courrierNephro(patient) {
   const risque = ia.statut === 'mrc_presente' && d.risqueDialyse
     ? { titre: 'Risque de dialyse ou de greffe (KFRE)', valeurs: [[pourcent(d.risqueDialyse.deuxAns), 'à 2 ans'], [pourcent(d.risqueDialyse.cinqAns), 'à 5 ans']] }
     : ia.statut === 'calcule'
-      ? { titre: 'Risque de MRC estimé par NéphroAlert', valeurs: [[`${virgule(ia.pourcent)} %`, 'à 4 ans']] }
+      ? { titre: 'Risque de MRC estimé par Yaqadha', valeurs: [[`${virgule(ia.pourcent)} %`, 'à 4 ans']] }
       : null;
 
   const p = [];

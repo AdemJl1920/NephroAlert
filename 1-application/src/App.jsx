@@ -4,6 +4,7 @@ import Connexion from './Connexion';
 import Medecin from './Medecin';
 import Patient from './Patient';
 import './index.css';
+import './yaqadha.css'; // l'identité visuelle Yaqadha, par-dessus les styles d'origine
 import './mobile.css'; // en dernier : les règles pour téléphone l'emportent
 
 export default function App() {
@@ -35,15 +36,20 @@ export default function App() {
   return <Patient quitter={quitter} />;
 }
 
-// Le logo : un rein stylisé et le nom du projet
+// Le logo Yaqadha : deux reins dont les uretères dessinent un « Y », un point au-dessus,
+// le nom en latin et en arabe. Le rein de gauche prend la couleur du texte (blanc sur les barres),
+// celui de droite une couleur d'accent qu'on peut changer avec la variable CSS --rein-droit.
+const REIN = 'M9 3C5 3 3 6.5 3 11s2 9 6 9c2.5 0 4-1.5 4-3.5 0-2-1.5-2.5-1.5-4.5S13 9.5 13 7.5C13 5 11.5 3 9 3z';
 export function Logo() {
   return (
     <div className="logo">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M20 3c5 0 9 4.5 9 11s-4 15-10 15c-3.5 0-5-2-5-4.5 0-3 2.5-3.5 2.5-6.5S13 14 13 10.5C13 6 16 3 20 3z" />
-        <circle cx="7" cy="16" r="3" />
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="7" r="3.5" fill="currentColor" />
+        <path d={REIN} transform="translate(3 9) scale(1.4)" fill="currentColor" />
+        <path d={REIN} transform="translate(45 9) scale(-1.4 1.4)" fill="var(--rein-droit, #C9B8F0)" />
+        <path d="M20 26c3 4 4 9 4 18M28 26c-3 4-4 9-4 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
       </svg>
-      <span>NéphroAlert</span>
+      <span className="logo-nom"><b>Yaqadha</b><small lang="ar">يقظة</small></span>
     </div>
   );
 }

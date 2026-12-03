@@ -1,0 +1,174 @@
+/* yaqadha.css : l'identité visuelle Yaqadha (يقظة).
+   Chargée APRÈS index.css et les autres feuilles, AVANT mobile.css (importée dans App.jsx).
+   Elle ne change aucune fonction : uniquement les couleurs, les polices, les formes et les ombres.
+   Deux couleurs de marque seulement : le teal (identité, patient, « tout va bien ») et le violet (actions médecin, IA).
+   Le corail et l'ambre restent réservés aux niveaux de risque. */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Cairo:wght@500;700&display=swap');
+
+/* ---------- 1. Couleurs et polices ---------- */
+:root {
+  --teal: #0F6E56;
+  --teal-fonce: #0B5A46;
+  --teal-clair: #E1F5EE;
+  --violet: #6C4AB6;
+  --violet-fonce: #5A3C9E;
+  --violet-clair: #EEE9F8;
+  --fond: #F5F6F8;
+  --ombre: 0 6px 20px rgba(30, 27, 46, .06);
+
+  /* Les anciennes variables reçoivent les nouvelles valeurs : tout le reste du code suit */
+  --encre: #1E1B2E;          /* texte principal */
+  --encre-2: #3A3654;
+  --papier: #F5F6F8;         /* fond de page */
+  --sarcelle: #1D9E75;       /* « bien », niveau faible */
+  --corail: #D9483B;         /* risque élevé */
+  --ambre: #D98A12;          /* risque modéré */
+  --trait: #ECEBF2;
+  --gris: #6B6880;
+  --titre: 'Poppins', system-ui, sans-serif;
+  --texte: 'Poppins', system-ui, sans-serif;
+}
+body { font-size: 14.5px; background: var(--fond); }
+h1 { font-weight: 600; }
+
+/* ---------- 2. Boutons et champs ---------- */
+button { border-radius: 999px; border-color: #DCDAE6; }
+button.plein { background: var(--teal); border-color: var(--teal); }
+button.plein:hover { background: var(--teal-fonce); }
+input, select, textarea { border-radius: 12px; border-color: #DCDAE6; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline-color: var(--violet); }
+
+/* ---------- 3. Logo ---------- */
+.logo { gap: 12px; }
+.logo svg { width: 40px; height: 40px; fill: none; }
+.logo-nom { display: flex; flex-direction: column; line-height: 1.1; }
+.logo-nom b { font-family: var(--titre); font-weight: 700; font-size: 20px; }
+.logo-nom small { font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 14px; opacity: .85; }
+
+/* ---------- 4. Connexion ---------- */
+.accueil { background: var(--fond); }
+.accueil-marque { background: var(--teal); }
+.accueil-marque .logo svg { width: 64px; height: 64px; }
+.accueil-marque .logo-nom b { font-size: 34px; }
+.accueil-marque .logo-nom small { font-size: 22px; }
+.accueil-marque h1 { font-weight: 600; }
+.accueil-marque p { color: #CFE9DF; }
+.accueil-marque small { color: #B5E3D2; }
+.accueil-choix { align-items: center; }
+.accueil-choix .connexion, .comptes-demo { width: 100%; max-width: 440px; }
+.connexion { background: var(--blanc); padding: 40px; border-radius: 20px; box-shadow: var(--ombre); }
+.connexion input { padding: 13px 16px; }
+.comptes-demo button:hover { border-color: var(--violet); color: var(--violet); }
+
+/* ---------- 5. Espace médecin : barre latérale teal et panneau arrondi ---------- */
+.cabinet { background: var(--teal); }
+.rail { background: var(--teal); padding: 28px 0 24px 20px; }
+.rail .logo { padding: 0 8px 12px; }
+.rail button { color: rgba(255, 255, 255, .88); border-radius: 26px 0 0 26px; padding: 12px 20px; font-weight: 500; }
+.rail button:hover { background: rgba(255, 255, 255, .10); color: var(--blanc); }
+.rail button.actif { background: var(--fond); color: var(--teal); font-weight: 600; }
+.rail-titre { color: #B5E3D2; }
+.rail-pied { border-top-color: rgba(255, 255, 255, .2); margin-right: 20px; }
+.rail-pied button { border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; text-align: center; margin-top: 6px; }
+.contenu { max-width: none; background: var(--fond); border-radius: 36px 0 0 36px; min-height: 100vh; }
+.contenu > * { max-width: 1180px; }
+.contenu.large > * { max-width: 1560px; }
+
+/* ---------- 6. Cartes : blanches, sans bordure, ombre douce ---------- */
+.registre, .fiche section, .urgences, .carte-pilotage, .carte, .carte-echange, .journal,
+.tension, .conseils, .carte-patient, .message, .indicateurs-pilotage div {
+  border-color: transparent; border-radius: 20px; box-shadow: var(--ombre);
+}
+.ligne:hover, .journal-ligne:hover { background: #F7F5FC; }
+.puces i { background: var(--violet-clair); color: var(--violet); border-radius: 999px; }
+.compte { background: var(--violet); border-radius: 999px; }
+.filtres-liste button.actif, .bascules button.active { background: var(--teal); border-color: var(--teal); }
+.filtres-liste button.actif small { color: #CFE9DF; }
+.bouton-fichier { background: var(--teal); border-radius: 999px; }
+.compte-titre { background: var(--violet); border-radius: 999px; }
+.bp-piste span { background: var(--violet); }
+.urgence { border-radius: 14px; }
+
+/* Indicateurs du tableau de bord : des cartes de couleur, comme dans la maquette */
+.indicateurs-pilotage div { color: var(--blanc); padding: 22px 24px; }
+.indicateurs-pilotage div:nth-child(4n+1) { background: var(--teal); }
+.indicateurs-pilotage div:nth-child(4n+2) { background: var(--violet); }
+.indicateurs-pilotage div:nth-child(4n+3) { background: #1D9E75; }
+.indicateurs-pilotage div:nth-child(4n+4) { background: #8E6FD1; }
+.indicateurs-pilotage span, .indicateurs-pilotage small { color: rgba(255, 255, 255, .88); }
+.indicateurs-pilotage .attention b { color: var(--blanc); }
+
+/* ---------- 7. Fiche patient ---------- */
+.courbe .trace { stroke: var(--teal); }
+.courbe .point { stroke: var(--teal); }
+/* Le score de risque IA : le bloc violet de la fiche */
+.fiche section.score { background: var(--violet); border-color: var(--violet); --c: #B8F0DC; }
+.fiche section.score.moyen { --c: #FFD27A; }
+.fiche section.score.eleve { --c: #FFC2B8; }
+.score h2, .score .kfre p { color: #E4DCF7; }
+.score-valeur small, .score p, .kfre-chiffres span { color: #D8CCF3; }
+.score p.score-mot, .kfre small { color: var(--blanc); }
+.score li { background: rgba(255, 255, 255, .14); border-radius: 999px; }
+.axe-effet { background: rgba(255, 255, 255, .18); }
+.axe-effet::before { background: #D8CCF3; }
+.axe-effet .hausse { background: #FFC2B8; }
+.axe-effet .baisse { background: #B8F0DC; }
+.kfre { border-top-color: rgba(255, 255, 255, .2); }
+.kfre-chiffres b { color: #FFC2B8; }
+.kdigo-grille td.ici { outline-color: var(--violet); }
+
+/* ---------- 8. Onglets « Pour comprendre » ---------- */
+.indicateurs { background: var(--teal); border-radius: 20px; }
+.indicateurs div { border-left-color: rgba(255, 255, 255, .2); }
+.indicateurs small { color: #CFE9DF; }
+.json { background: var(--encre); }
+.etal-predit { background: var(--violet); }
+.regle-ia { border-color: var(--violet); }
+
+/* ---------- 9. Annonce temps réel ---------- */
+.annonce { background: var(--encre); border-left-color: var(--teal); border-radius: 14px; box-shadow: 0 10px 30px rgba(30, 27, 46, .25); }
+
+/* ---------- 10. Espace patient : barre violette ---------- */
+.carnet { background: var(--fond); }
+.carnet-barre { background: var(--violet); border-bottom: 0; color: var(--blanc); }
+.carnet-barre .logo { --rein-droit: #9FE1CB; }
+.carnet-barre > button, .carnet-actions > button { background: transparent; color: var(--blanc); border-color: rgba(255, 255, 255, .45); }
+.carnet-actions > button:hover { background: rgba(255, 255, 255, .12); }
+.langues { border-color: rgba(255, 255, 255, .45); border-radius: 999px; }
+.langues button { background: transparent; color: var(--blanc); }
+.langues button.actif { background: var(--blanc); color: var(--violet); }
+.carnet[dir='rtl'], .carnet[dir='rtl'] h1, .carnet[dir='rtl'] h2 { font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif; }
+.carnet button.plein { background: var(--violet); border-color: var(--violet); }
+.carnet button.plein:hover { background: var(--violet-fonce); }
+.messages li.non-lu { background: var(--violet-clair); }
+.messages em { color: var(--violet); }
+.installer { background: var(--violet-clair); border-color: var(--violet); color: var(--violet); }
+.courbe-tension .trace.sys { stroke: var(--violet); }
+.courbe-tension .trace.dia { stroke: var(--teal); }
+.courbe-tension .point { stroke: var(--violet); }
+.case input, .rappel input, .simulateur input[type=range] { accent-color: var(--teal); }
+
+/* ---------- 11. Téléphone : le panneau n'est plus arrondi, la barre reste teal ---------- */
+@media (max-width: 900px) {
+  .rail { padding: 10px 16px; }
+  .rail button { border-radius: 12px; }
+  .rail.ouvert nav button.actif { background: var(--blanc); }
+  .rail-pied { margin-right: 0; }
+  /* mobile.css est chargé après : on monte d'un cran en précision (.cabinet devant) pour l'emporter */
+  .cabinet .rail .burger, .cabinet .rail.ouvert .rail-pied button { border-color: rgba(255, 255, 255, .4); }
+  .contenu { border-radius: 0; min-height: 0; }
+  .accueil-choix .connexion { padding: 28px 22px; }
+}
+
+/* ---------- 12. Motif de reins en fond ----------
+   Une petite tuile SVG (deux reins et deux points) répétée en fond.
+   Très légère : 5 % sur les fonds clairs, 7 % en blanc sur les barres teal et violettes.
+   Les cartes restent blanches et unies : le motif ne gêne pas la lecture des données.
+   Pour l'enlever : supprimer cette section. Pour le renforcer : augmenter fill-opacity. */
+:root {
+  --motif-clair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%230F6E56' fill-opacity='.05'%3E%3Cpath transform='translate(16 14) rotate(-18 8 12) scale(1.7)' d='M9 3C5 3 3 6.5 3 11s2 9 6 9c2.5 0 4-1.5 4-3.5 0-2-1.5-2.5-1.5-4.5S13 9.5 13 7.5C13 5 11.5 3 9 3z'/%3E%3Cpath transform='translate(104 78) rotate(22 8 12) scale(-1.7 1.7)' d='M9 3C5 3 3 6.5 3 11s2 9 6 9c2.5 0 4-1.5 4-3.5 0-2-1.5-2.5-1.5-4.5S13 9.5 13 7.5C13 5 11.5 3 9 3z'/%3E%3Ccircle cx='96' cy='26' r='3'/%3E%3Ccircle cx='34' cy='112' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-fonce: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23FFFFFF' fill-opacity='.07'%3E%3Cpath transform='translate(16 14) rotate(-18 8 12) scale(1.7)' d='M9 3C5 3 3 6.5 3 11s2 9 6 9c2.5 0 4-1.5 4-3.5 0-2-1.5-2.5-1.5-4.5S13 9.5 13 7.5C13 5 11.5 3 9 3z'/%3E%3Cpath transform='translate(104 78) rotate(22 8 12) scale(-1.7 1.7)' d='M9 3C5 3 3 6.5 3 11s2 9 6 9c2.5 0 4-1.5 4-3.5 0-2-1.5-2.5-1.5-4.5S13 9.5 13 7.5C13 5 11.5 3 9 3z'/%3E%3Ccircle cx='96' cy='26' r='3'/%3E%3Ccircle cx='34' cy='112' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+body, .accueil, .contenu, .carnet { background-image: var(--motif-clair); background-size: 140px 140px; }
+.cabinet, .rail, .accueil-marque, .carnet-barre { background-image: var(--motif-fonce); background-size: 140px 140px; }

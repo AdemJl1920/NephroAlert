@@ -36,7 +36,7 @@ export default function Connexion() {
         <Logo />
         <h1>Prévenir la maladie rénale avant qu'elle s'installe.</h1>
         <p>
-          NéphroAlert repère les patients diabétiques et hypertendus à risque,
+          Yaqadha repère les patients diabétiques et hypertendus à risque,
           rappelle les dépistages et propose des alertes que le médecin valide.
         </p>
         <small>Prototype de démonstration. Tous les patients sont fictifs.</small>

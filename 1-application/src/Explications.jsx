@@ -13,7 +13,7 @@ export function Bandeau() {
     <div className="bandeau-provisoire" role="note">
       <strong>Onglet provisoire, pour comprendre le prototype</strong>
       <p>
-        Cette page sert seulement à expliquer et à démontrer comment NéphroAlert fonctionne
+        Cette page sert seulement à expliquer et à démontrer comment Yaqadha fonctionne
         (données, modèle, règles). Elle ne fera pas partie de l'outil final du médecin.
       </p>
     </div>

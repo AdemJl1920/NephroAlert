@@ -1,4 +1,4 @@
-// Echanges.jsx : ce qui entre et sort de NéphroAlert côté médecin
+// Echanges.jsx : ce qui entre et sort de Yaqadha côté médecin
 // - Import des résultats du laboratoire (fichier CSV)
 // - Rappels aux patients (message dans l'application ; SMS et e-mail simulés)
 import { useState } from 'react';
@@ -95,7 +95,7 @@ export function ImportLabo({ patients, rafraichir }) {
     <>
       <h1>Import du laboratoire</h1>
       <p className="resume">
-        Chargez le fichier CSV envoyé par le laboratoire : une ligne par résultat. NéphroAlert retrouve le patient,
+        Chargez le fichier CSV envoyé par le laboratoire : une ligne par résultat. Yaqadha retrouve le patient,
         calcule le DFG (CKD-EPI 2021) et vous montre tout avant d'enregistrer.
       </p>
 
@@ -193,7 +193,7 @@ export function Rappels({ patients, rafraichir }) {
     <>
       <h1>Rappels aux patients</h1>
       <p className="resume">
-        NéphroAlert prépare les rappels utiles : bilan en retard ou à prévoir (fréquence KDIGO), tension trop haute.
+        Yaqadha prépare les rappels utiles : bilan en retard ou à prévoir (fréquence KDIGO), tension trop haute.
         Vous choisissez lesquels envoyer. Le patient les reçoit dans son application.
       </p>
 

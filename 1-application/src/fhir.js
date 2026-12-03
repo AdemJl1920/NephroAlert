@@ -59,7 +59,7 @@ export function bundleFhir(patient) {
   if (ia?.statut === 'calcule') {
     ajouter({
       resourceType: 'RiskAssessment', id: `${patient.id}-risque`, status: 'final', subject: { reference: ref },
-      method: { text: 'Régression logistique NéphroAlert (cohorte CHARLS)' },
+      method: { text: 'Régression logistique Yaqadha (cohorte CHARLS)' },
       prediction: [{ outcome: { text: 'Maladie rénale chronique (DFG < 60) à 4 ans' }, probabilityDecimal: Math.round(ia.proba * 1000) / 1000 }],
     });
   }
