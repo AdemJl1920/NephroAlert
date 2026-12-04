@@ -8,6 +8,7 @@ import { verifierOrdonnance } from './nephrotoxicite';
 import { Avertissements } from './ReseauMedecin';
 import { Coquille, EnTete, Avatar, enTransition } from './Coquille';
 import { Icone } from './Icones';
+import { useMaintenant } from './horloge';
 
 const dateHeure = d => new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -25,6 +26,8 @@ export default function Pharmacie({ quitter, compte }) {
     rafraichir();
     supabase.from('pharmacies').select('*').eq('user_id', compte.id).then(({ data }) => setPharmacie(data?.[0] ?? null));
   }, [compte.id]);
+  // L'écran suit l'heure : recalcul chaque minute, rechargement au retour dans l'app et à minuit
+  useMaintenant(rafraichir);
 
   // Temps réel : une ordonnance signée par le médecin arrive tout de suite
   const derniers = useRef(rafraichir);

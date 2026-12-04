@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Logo } from './App';
 import { Icone } from './Icones';
+import { Horloge } from './horloge';
 
 // Le navigateur photographie l'écran, applique le changement, puis anime le passage (animations dans yaqadha.css).
 // flushSync force React à afficher le nouvel écran tout de suite, pendant la transition.
@@ -74,6 +75,7 @@ export function EnTete({ titre, sousTitre, recherche, boutons = [], utilisateur,
         {sousTitre && <p>{sousTitre}</p>}
       </div>
       <div className="entete-outils">
+        <Horloge />
         {avant}
         {recherche && (
           <label className="recherche">

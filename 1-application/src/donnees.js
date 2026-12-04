@@ -89,7 +89,7 @@ export async function deciderAlerte(id, statut) {
 // Nouveau bilan : le médecin saisit la créatinine, le DFG est calculé (CKD-EPI 2021) avant l'envoi
 export async function ajouterBilan(patient_id, { creatinine, dfg, rac, hba1c }) {
   const { error } = await supabase.from('bilans_labo')
-    .insert({ patient_id, date_bilan: new Date().toISOString().slice(0, 10), creatinine, dfg, rac, hba1c: hba1c || null });
+    .insert({ patient_id, date_bilan: jourLocal(), creatinine, dfg, rac, hba1c: hba1c || null });
   if (error) throw error;
 }
 

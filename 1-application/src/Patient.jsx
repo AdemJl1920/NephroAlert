@@ -12,6 +12,7 @@ import { supabase } from './supabase';
 import { TEXTES } from './textesPatient';
 import { Coquille, EnTete, enTransition } from './Coquille';
 import { Icone } from './Icones';
+import { useMaintenant } from './horloge';
 import './patient.css';
 
 // La langue choisie est gardée sur le téléphone pour la prochaine visite
@@ -36,6 +37,8 @@ export default function Patient({ quitter }) {
     } catch (e) { setErreur(e.message); }
   }
   useEffect(() => { rafraichir(); }, []);
+  // L'écran suit l'heure : recalcul chaque minute, rechargement au retour dans l'app et à minuit
+  useMaintenant(rafraichir);
 
   // Temps réel : un rappel envoyé par le médecin apparaît tout de suite
   const derniers = useRef({ rafraichir, t });

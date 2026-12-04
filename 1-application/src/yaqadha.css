@@ -244,6 +244,8 @@ body, .accueil, .contenu, .carnet { background-image: var(--motif-clair); backgr
 .entete-titre h1 { font-size: 28px; font-weight: 600; }
 .entete-titre p { margin-top: 2px; font-size: 14px; color: var(--gris); }
 .entete-outils { display: flex; align-items: center; gap: 14px; }
+/* L'horloge de l'en-tête (horloge.js) : date et heure, mises à jour chaque minute */
+.horloge { font-size: 13px; font-weight: 500; color: #6E6C85; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .resume { margin-top: 0; }
 .recherche { position: relative; display: flex; align-items: center; }
 .recherche input { width: 300px; height: 48px; border: 0; border-radius: 999px; background: #E9EAF0; padding-inline: 22px 46px; }
