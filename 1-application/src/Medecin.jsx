@@ -27,9 +27,9 @@ const TITRES = {
   regles: 'Règles cliniques', charls: 'Cohorte CHARLS', cohorte: 'Cohorte Tawam',
 };
 
-// Vrai avec « npm run dev » sur ton PC, faux dans la version construite pour Vercel (npx vercel --prod).
-// Mettre VITE_POUR_COMPRENDRE=1 dans les variables d'environnement Vercel pour les y réafficher.
-const POUR_COMPRENDRE = import.meta.env.DEV || import.meta.env.VITE_POUR_COMPRENDRE === '1';
+// L'onglet « Cohorte Tawam » : vrai avec « npm run dev » sur ton PC, faux dans la version en ligne (npx vercel --prod).
+// Mettre VITE_COHORTE_TAWAM=1 dans les variables d'environnement Vercel pour l'y réafficher.
+const COHORTE_TAWAM = import.meta.env.DEV || import.meta.env.VITE_COHORTE_TAWAM === '1';
 
 export default function Medecin({ quitter }) {
   const [patients, setPatients] = useState(null);
@@ -124,14 +124,13 @@ export default function Medecin({ quitter }) {
     onglet('journal', 'Journal des décisions', 'journal'),
     onglet('rappels', 'Rappels aux patients', 'envoyer'),
     onglet('import', 'Import du laboratoire', 'importer'),
-    // Onglets « Pour comprendre » : seulement en local (npm run dev), absents de la version en ligne (Vercel)
-    ...(POUR_COMPRENDRE ? [
-      { section: 'Pour comprendre' },
-      onglet('evaluation', 'Évaluation du modèle', 'graphique'),
-      onglet('regles', 'Règles cliniques', 'regles'),
-      ...(CohorteCharls ? [onglet('charls', 'Cohorte CHARLS (local)', 'base')] : []),
-      onglet('cohorte', 'Cohorte Tawam', 'globe'),
-    ] : []),
+    // Onglets « Pour comprendre » : l'évaluation et les règles partout ;
+    // les cohortes (Tawam, CHARLS) seulement en local (npm run dev), absentes de la version en ligne (Vercel)
+    { section: 'Pour comprendre' },
+    onglet('evaluation', 'Évaluation du modèle', 'graphique'),
+    onglet('regles', 'Règles cliniques', 'regles'),
+    ...(CohorteCharls ? [onglet('charls', 'Cohorte CHARLS (local)', 'base')] : []),
+    ...(COHORTE_TAWAM ? [onglet('cohorte', 'Cohorte Tawam', 'globe')] : []),
   ];
 
   const enTete = (
@@ -160,10 +159,10 @@ export default function Medecin({ quitter }) {
       {vue === 'journal' && patients && <Journal patients={patients} ouvrir={ouvrirDepuis} />}
       {vue === 'rappels' && patients && <Rappels patients={patients} rafraichir={rafraichir} />}
       {vue === 'import' && patients && <ImportLabo patients={patients} rafraichir={rafraichir} />}
-      {POUR_COMPRENDRE && vue === 'evaluation' && <Evaluation />}
-      {POUR_COMPRENDRE && vue === 'regles' && patients && <Regles patients={patients} />}
-      {POUR_COMPRENDRE && CohorteCharls && vue === 'charls' && <Suspense fallback={<p className="vide">Chargement…</p>}><CohorteCharls /></Suspense>}
-      {POUR_COMPRENDRE && vue === 'cohorte' && <Cohorte />}
+      {vue === 'evaluation' && <Evaluation />}
+      {vue === 'regles' && patients && <Regles patients={patients} />}
+      {CohorteCharls && vue === 'charls' && <Suspense fallback={<p className="vide">Chargement…</p>}><CohorteCharls /></Suspense>}
+      {COHORTE_TAWAM && vue === 'cohorte' && <Cohorte />}
     </Coquille>
   );
 }
