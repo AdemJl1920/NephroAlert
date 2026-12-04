@@ -545,3 +545,20 @@ button:disabled, button:disabled:hover { opacity: .45; cursor: not-allowed; }
 p.manque { margin: 0; font-size: 13px; color: #BA7517; text-align: end; }
 .champ.a-remplir select { border-color: #BA7517; box-shadow: 0 0 0 3px #FAEEDA; }
 .champ small { font-weight: 400; color: var(--gris); }
+
+/* ===================== 22. La carte KFRE hors du bloc violet (espace néphrologue) ===================== */
+/* Dans la fiche du médecin, le KFRE est dans le bloc violet « score » (texte clair).
+   Ici il est dans une carte blanche : textes foncés et chiffres en couleur lisible. */
+.carte-kfre .kfre { margin-top: 0; padding-top: 0; border-top: 0; }
+.carte-kfre .kfre p { margin: 0 0 12px; color: var(--gris); font-size: 13.5px; }
+.carte-kfre .kfre-chiffres b { color: var(--violet); font-size: 36px; }
+.carte-kfre .kfre-chiffres span { color: var(--gris); }
+.carte-kfre .kfre small { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--violet-clair); color: var(--encre); }
+
+/* ===================== 23. Le contenu occupe toute la largeur de l'écran ===================== */
+/* Avant : chaque bloc s'arrêtait à 1180 px, collé à gauche, et laissait une bande vide à droite.
+   Maintenant : les pages remplissent la largeur disponible, jusqu'à 1600 px (au-delà, centrées). */
+.contenu > *, .contenu.large > * { max-width: 1600px; margin-inline: auto; }
+/* Les textes courts et les pages étroites (formulaires, listes) gardent leur largeur de lecture, alignés à gauche */
+.contenu > .resume { margin-inline: 0 auto; }
+.contenu > .page-patient.etroite, .contenu > .liste-ordonnances { margin-inline: 0 auto; }

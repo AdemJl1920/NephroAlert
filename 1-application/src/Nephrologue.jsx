@@ -117,7 +117,12 @@ function DossierAvis({ a, p, compte, rafraichir, retour }) {
           <TableauKdigo dfg={f.dfg} rac={f.rac} />
         </div>
         <aside className="fiche-cote">
-          {f.dfg != null && f.dfg < 60 && <CarteKfre patient={p} dfg={f.dfg} rac={f.rac} />}
+          {f.dfg != null && f.dfg < 60 && (
+            <section className="carte-kfre">
+              <h2>Risque de dialyse ou de greffe</h2>
+              <CarteKfre patient={p} dfg={f.dfg} rac={f.rac} />
+            </section>
+          )}
           <section>
             <h2>Tension et traitements</h2>
             <p>Tension moyenne en auto-mesure : <b>{f.systoliqueMoyenne != null ? `${f.systoliqueMoyenne}/${f.diastoliqueMoyenne}` : '—'}</b></p>
