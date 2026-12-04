@@ -7,6 +7,7 @@ import { chargerTout, repondreAvis } from './donnees';
 import { TableauKdigo, CarteKfre } from './Outils';
 import { Coquille, EnTete, Avatar, couleurDe, enTransition } from './Coquille';
 import { Icone } from './Icones';
+import { useMaintenant } from './horloge';
 
 const date = d => new Date(d).toLocaleDateString('fr-FR');
 
@@ -21,6 +22,8 @@ export default function Nephrologue({ quitter, compte }) {
     try { setPatients(await chargerTout()); } catch (e) { setErreur(e.message); }
   }
   useEffect(() => { rafraichir(); }, []);
+  // L'écran suit l'heure : recalcul chaque minute, rechargement au retour dans l'app et à minuit
+  useMaintenant(rafraichir);
   const derniers = useRef(rafraichir);
   useEffect(() => { derniers.current = rafraichir; });
   useEffect(() => {

@@ -11,6 +11,7 @@ import { ImportLabo, Rappels } from './Echanges';
 import { bundleFhir, telechargerJson } from './fhir';
 import { Coquille, EnTete, Avatar, couleurDe, enTransition } from './Coquille';
 import { Icone } from './Icones';
+import { useMaintenant } from './horloge';
 import { SuiviDomicile } from './Suivi';
 import { ConversationMedecin, DemandesPatient, Demandes, aTraiter } from './EchangesMedecin';
 import { OrdonnanceElectronique, AvisNephrologue } from './ReseauMedecin';
@@ -50,6 +51,8 @@ export default function Medecin({ quitter }) {
     } catch (e) { setErreur(e.message); }
   }
   useEffect(() => { rafraichir(); }, []);
+  // L'écran suit l'heure : recalcul chaque minute, rechargement au retour dans l'app et à minuit
+  useMaintenant(rafraichir);
 
   // Temps réel (Supabase Realtime) : dès qu'un patient envoie une mesure ou qu'un bilan arrive,
   // la base prévient ce navigateur, qui recharge les dossiers et relance le moteur de règles.

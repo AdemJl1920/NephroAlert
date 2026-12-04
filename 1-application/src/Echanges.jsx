@@ -3,6 +3,7 @@
 // - Rappels aux patients (message dans l'application ; SMS et e-mail simulés)
 import { useState } from 'react';
 import { dfgCkdEpi, prochainBilan } from './clinique';
+import { jourLocal } from './donnees';
 import { importerBilans, envoyerRappels } from './donnees';
 import './echanges.css';
 
@@ -73,7 +74,7 @@ export function ImportLabo({ patients, rafraichir }) {
 
   // Un fichier d'exemple avec les vrais noms des patients, pour essayer tout de suite
   function telechargerModele() {
-    const exemples = patients.slice(0, 3).map(p => `${p.nom};${new Date().toISOString().slice(0, 10)};${p.sexe === 'F' ? 70 : 90};25;${p.diabete ? '7,2' : ''}`);
+    const exemples = patients.slice(0, 3).map(p => `${p.nom};${jourLocal()};${p.sexe === 'F' ? 70 : 90};25;${p.diabete ? '7,2' : ''}`);
     const csv = ['nom;date;creatinine;rac;hba1c', ...exemples].join('\n');
     const lien = document.createElement('a');
     lien.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

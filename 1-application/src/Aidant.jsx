@@ -9,6 +9,7 @@ import { useEnvoi, etatRdv } from './EchangesPatient';
 import { CourbeTension, cibles, auDessus, momentsDe } from './Patient';
 import { Coquille, EnTete } from './Coquille';
 import { Icone } from './Icones';
+import { useMaintenant } from './horloge';
 import './patient.css';
 
 const PLUS = {
@@ -36,6 +37,8 @@ export default function Aidant({ quitter }) {
 
   async function rafraichir() { try { setPatients(await chargerTout()); } catch (e) { setErreur(e.message); } }
   useEffect(() => { rafraichir(); }, []);
+  // L'écran suit l'heure : recalcul chaque minute, rechargement au retour dans l'app et à minuit
+  useMaintenant(rafraichir);
   function changerLangue(l) { setLangue(l); try { localStorage.setItem('langue', l); } catch { /* rien */ } }
 
   const p = patients?.[0];
