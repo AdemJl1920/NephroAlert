@@ -35,7 +35,14 @@ export function OrdonnanceElectronique({ patient, rafraichir }) {
   const dfg = patient.analyse.faits.dfg ?? null;
   const medicaments = lignes.map(l => l.medicament.trim()).filter(Boolean);
   const avertissements = verifierOrdonnance(medicaments, dfg, patient.prescriptions.map(p => p.medicament));
-  const complete = medicaments.length > 0 && lignes.every(l => !l.medicament.trim() || l.posologie.trim()) && pharmacie;
+  // Ce qui manque avant de pouvoir signer (affiché sous le bouton, au lieu d'un bouton qui ne fait rien)
+  const manque = [
+    !pharmacie && 'choisir la pharmacie',
+    medicaments.length === 0 && 'écrire au moins un médicament',
+    lignes.some(l => l.medicament.trim() && !l.posologie.trim()) && 'écrire la posologie de chaque médicament',
+    avertissements.length > 0 && !vu && 'cocher « J\'ai lu les avertissements »',
+  ].filter(Boolean);
+  const complete = manque.length === 0;
 
   const changer = (i, champ, valeur) => { setLignes(lignes.map((l, j) => j === i ? { ...l, [champ]: valeur } : l)); setVu(false); };
 
@@ -60,7 +67,7 @@ export function OrdonnanceElectronique({ patient, rafraichir }) {
     <section className="ordonnance">
       <h2>Ordonnance électronique</h2>
       <form onSubmit={signer}>
-        <label className="champ">Pharmacie
+        <label className={`champ ${!pharmacie && medicaments.length ? 'a-remplir' : ''}`}>Pharmacie{!patient.pharmacie_id && <small> (le patient n'en a pas encore choisi)</small>}
           <select value={pharmacie} onChange={e => setPharmacie(e.target.value)} required>
             <option value="" disabled>Choisir la pharmacie…</option>
             {pharmacies?.map(p => <option key={p.id} value={p.id}>{p.nom}{p.id === patient.pharmacie_id ? ' (choisie par le patient)' : ''}</option>)}
@@ -88,8 +95,9 @@ export function OrdonnanceElectronique({ patient, rafraichir }) {
         </div>
         <div className="actions">
           <small>Liste de contrôle à valider par un médecin (nephrotoxiques.json)</small>
-          <button className="plein" disabled={!complete || etat.envoi || (avertissements.length > 0 && !vu)}>{etat.envoi ? 'Envoi…' : 'Signer et envoyer'}</button>
+          <button className="plein" disabled={!complete || etat.envoi}>{etat.envoi ? 'Envoi…' : 'Signer et envoyer'}</button>
         </div>
+        {!complete && medicaments.length > 0 && <p className="manque">Pour signer : {manque.join(', ')}.</p>}
       </form>
       {etat.info && <p className="succes">{etat.info}</p>}
       {etat.erreur && <p className="erreur">{etat.erreur}</p>}

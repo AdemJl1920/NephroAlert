@@ -539,3 +539,9 @@ button.carte-demande-avis span { color: var(--encre); display: -webkit-box; -web
 .connexion .voir-mdp { margin: 0; }
 .voir-mdp { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--gris); cursor: pointer; }
 .voir-mdp:hover, .voir-mdp[aria-pressed='true'] { color: var(--teal); background: var(--teal-clair); }
+
+/* ===================== 21. Boutons désactivés : visibles comme tels, partout ===================== */
+button:disabled, button:disabled:hover { opacity: .45; cursor: not-allowed; }
+p.manque { margin: 0; font-size: 13px; color: #BA7517; text-align: end; }
+.champ.a-remplir select { border-color: #BA7517; box-shadow: 0 0 0 3px #FAEEDA; }
+.champ small { font-weight: 400; color: var(--gris); }
