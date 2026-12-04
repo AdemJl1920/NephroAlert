@@ -1,0 +1,47 @@
+# apk-android.yml : GitHub compile l'APK de Yaqadha dans le cloud (gratuit pour un dépôt public)
+# Se lance à chaque push sur main, ou à la main : onglet Actions > « APK Android » > Run workflow.
+# L'APK se télécharge en bas de la page du run, rubrique « Artifacts » (yaqadha-apk.zip).
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 1-application
+    env:
+      # Adresse et clé PUBLIQUE de Supabase (elles sont déjà visibles dans le site en ligne : ce ne sont pas des secrets)
+      VITE_SUPABASE_URL: https://thaexquueqezsuvpilyu.supabase.co
+      VITE_SUPABASE_KEY: sb_publishable_51N4VP7xGGJFd1SSpCwFMg_G5L68Lli
+    steps:
+      - uses: actions/checkout@v4
+
+      # 1. Construire le site (React + Vite) dans dist/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+
+      # 2. Copier dist/ dans le projet Android (Capacitor)
+      - run: npx cap sync android
+
+      # 3. Compiler l'APK avec Gradle (Java 21 exigé par Capacitor)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: 1-application/android
+
+      # 4. Mettre l'APK à disposition
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yaqadha-apk
+          path: 1-application/android/app/build/outputs/apk/debug/app-debug.apk

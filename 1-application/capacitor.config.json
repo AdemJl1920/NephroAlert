@@ -1,0 +1,8 @@
+{
+  "appId": "tn.yaqadha.app",
+  "appName": "Yaqadha",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
