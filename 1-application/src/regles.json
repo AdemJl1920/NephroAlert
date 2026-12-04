@@ -2,86 +2,290 @@
   {
     "name": "Dépistage jamais fait",
     "niveau": "secondaire",
-    "conditions": { "all": [
-      { "fact": "aRisque", "operator": "equal", "value": true },
-      { "fact": "aUnBilan", "operator": "equal", "value": false }
-    ]},
-    "event": { "type": "depistage_retard", "params": {
-      "message": "Patient à risque jamais dépisté (aucun bilan DFG + RAC)." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "aRisque",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "aUnBilan",
+          "operator": "equal",
+          "value": false
+        }
+      ]
+    },
+    "event": {
+      "type": "depistage_retard",
+      "params": {
+        "message": "Patient à risque jamais dépisté (aucun bilan DFG + RAC)."
+      }
+    }
   },
   {
     "name": "Dépistage en retard",
     "niveau": "secondaire",
-    "conditions": { "all": [
-      { "fact": "aRisque", "operator": "equal", "value": true },
-      { "fact": "aUnBilan", "operator": "equal", "value": true },
-      { "fact": "joursDepuisBilan", "operator": "greaterThan", "value": 365 }
-    ]},
-    "event": { "type": "depistage_retard", "params": {
-      "message": "Dernier bilan rénal il y a plus de 12 mois ({dateBilan})." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "aRisque",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "aUnBilan",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "joursDepuisBilan",
+          "operator": "greaterThan",
+          "value": 365
+        }
+      ]
+    },
+    "event": {
+      "type": "depistage_retard",
+      "params": {
+        "message": "Dernier bilan rénal il y a plus de 12 mois ({dateBilan})."
+      }
+    }
   },
   {
     "name": "MRC confirmée (KDIGO)",
     "niveau": "secondaire",
-    "conditions": { "all": [
-      { "fact": "aUnBilan", "operator": "equal", "value": true },
-      { "fact": "dfg", "operator": "lessThan", "value": 60 },
-      { "fact": "dfgBasIlYa3Mois", "operator": "equal", "value": true }
-    ]},
-    "event": { "type": "mrc_confirmee", "params": {
-      "message": "DFG < 60 confirmé sur deux bilans à plus de 3 mois d'écart (DFG actuel : {dfg})." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "aUnBilan",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "dfg",
+          "operator": "lessThan",
+          "value": 60
+        },
+        {
+          "fact": "dfgBasIlYa3Mois",
+          "operator": "equal",
+          "value": true
+        }
+      ]
+    },
+    "event": {
+      "type": "mrc_confirmee",
+      "params": {
+        "message": "DFG < 60 confirmé sur deux bilans à plus de 3 mois d'écart (DFG actuel : {dfg})."
+      }
+    }
   },
   {
     "name": "Albuminurie",
     "niveau": "secondaire",
-    "conditions": { "all": [
-      { "fact": "aUnBilan", "operator": "equal", "value": true },
-      { "fact": "rac", "operator": "greaterThanInclusive", "value": 30 }
-    ]},
-    "event": { "type": "albuminurie", "params": {
-      "message": "RAC à {rac} mg/g (seuil : 30)." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "aUnBilan",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "rac",
+          "operator": "greaterThanInclusive",
+          "value": 30
+        }
+      ]
+    },
+    "event": {
+      "type": "albuminurie",
+      "params": {
+        "message": "RAC à {rac} mg/g (seuil : 30)."
+      }
+    }
   },
   {
     "name": "Progression rapide",
     "niveau": "tertiaire",
-    "conditions": { "all": [
-      { "fact": "aUnBilan", "operator": "equal", "value": true },
-      { "fact": "penteDfg", "operator": "greaterThan", "value": 5 }
-    ]},
-    "event": { "type": "progression_rapide", "params": {
-      "message": "DFG en baisse de {penteDfgTexte} par an : avis néphrologique suggéré." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "aUnBilan",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "penteDfg",
+          "operator": "greaterThan",
+          "value": 5
+        }
+      ]
+    },
+    "event": {
+      "type": "progression_rapide",
+      "params": {
+        "message": "DFG en baisse de {penteDfgTexte} par an : avis néphrologique suggéré."
+      }
+    }
   },
   {
     "name": "Médicament néphrotoxique",
     "niveau": "tertiaire",
-    "conditions": { "all": [
-      { "fact": "aUnBilan", "operator": "equal", "value": true },
-      { "fact": "ainsPrescrit", "operator": "equal", "value": true },
-      { "fact": "dfg", "operator": "lessThan", "value": 60 }
-    ]},
-    "event": { "type": "nephrotoxique", "params": {
-      "message": "{nomAins} prescrit avec un DFG à {dfg}." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "aUnBilan",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "ainsPrescrit",
+          "operator": "equal",
+          "value": true
+        },
+        {
+          "fact": "dfg",
+          "operator": "lessThan",
+          "value": 60
+        }
+      ]
+    },
+    "event": {
+      "type": "nephrotoxique",
+      "params": {
+        "message": "{nomAins} prescrit avec un DFG à {dfg}."
+      }
+    }
   },
   {
     "name": "HTA non contrôlée",
     "niveau": "primaire",
-    "conditions": { "all": [
-      { "fact": "nbMesures", "operator": "greaterThanInclusive", "value": 3 },
-      { "any": [
-        { "fact": "systoliqueMoyenne", "operator": "greaterThanInclusive", "value": 135 },
-        { "fact": "diastoliqueMoyenne", "operator": "greaterThanInclusive", "value": 85 }
-      ]}
-    ]},
-    "event": { "type": "hta_non_controlee", "params": {
-      "message": "Tension moyenne en auto-mesure : {systoliqueMoyenne}/{diastoliqueMoyenne} (seuil : 135/85)." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "nbMesures",
+          "operator": "greaterThanInclusive",
+          "value": 3
+        },
+        {
+          "any": [
+            {
+              "fact": "systoliqueMoyenne",
+              "operator": "greaterThanInclusive",
+              "value": {
+                "fact": "seuilSystolique"
+              }
+            },
+            {
+              "fact": "diastoliqueMoyenne",
+              "operator": "greaterThanInclusive",
+              "value": {
+                "fact": "seuilDiastolique"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "event": {
+      "type": "hta_non_controlee",
+      "params": {
+        "message": "Tension moyenne en auto-mesure : {systoliqueMoyenne}/{diastoliqueMoyenne} (seuil : {seuilSystolique}/{seuilDiastolique})."
+      }
+    }
   },
   {
     "name": "Risque élevé prédit par l'IA",
     "niveau": "primaire",
-    "conditions": { "all": [
-      { "fact": "risqueIA", "operator": "greaterThanInclusive", "value": 0.04 }
-    ]},
-    "event": { "type": "risque_ia", "params": {
-      "message": "Le modèle estime à {risqueIApourcent} % le risque de MRC dans les 4 ans (seuil d'alerte : 4 %)." } }
+    "conditions": {
+      "all": [
+        {
+          "fact": "risqueIA",
+          "operator": "greaterThanInclusive",
+          "value": 0.04
+        }
+      ]
+    },
+    "event": {
+      "type": "risque_ia",
+      "params": {
+        "message": "Le modèle estime à {risqueIApourcent} % le risque de MRC dans les 4 ans (seuil d'alerte : 4 %)."
+      }
+    }
+  },
+  {
+    "name": "Glycémie élevée à domicile",
+    "niveau": "secondaire",
+    "conditions": {
+      "all": [
+        {
+          "fact": "nbGlycemies",
+          "operator": "greaterThanInclusive",
+          "value": 3
+        },
+        {
+          "fact": "glycemieMoyenne",
+          "operator": "greaterThanInclusive",
+          "value": {
+            "fact": "seuilGlycemie"
+          }
+        }
+      ]
+    },
+    "event": {
+      "type": "glycemie_elevee",
+      "params": {
+        "message": "Glycémie moyenne à jeun en auto-mesure : {glycemieMoyenneTexte} g/L (seuil : {seuilGlycemieTexte})."
+      }
+    }
+  },
+  {
+    "name": "Symptômes signalés par le patient",
+    "niveau": "secondaire",
+    "conditions": {
+      "all": [
+        {
+          "fact": "nbSymptomes",
+          "operator": "greaterThan",
+          "value": 0
+        },
+        {
+          "fact": "joursDepuisQuestionnaire",
+          "operator": "lessThanInclusive",
+          "value": 14
+        }
+      ]
+    },
+    "event": {
+      "type": "symptomes",
+      "params": {
+        "message": "Questionnaire du {dateQuestionnaire} : {listeSymptomes}."
+      }
+    }
+  },
+  {
+    "name": "Observance faible",
+    "niveau": "secondaire",
+    "conditions": {
+      "all": [
+        {
+          "fact": "prisesNotees7j",
+          "operator": "greaterThanInclusive",
+          "value": 5
+        },
+        {
+          "fact": "observance7j",
+          "operator": "lessThan",
+          "value": 0.8
+        }
+      ]
+    },
+    "event": {
+      "type": "observance",
+      "params": {
+        "message": "Observance de {observancePourcent} % sur 7 jours ({prisesOubliees} prises oubliées)."
+      }
+    }
   }
 ]

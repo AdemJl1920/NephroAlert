@@ -1,37 +1,40 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { Logo } from './App';
 import { chargerTout, synchroniserAlertes, deciderAlerte, ajouterBilan } from './donnees';
 import { MODELE } from './modeleIA';
 import './urgences.css';
 import { Evaluation, Regles, Cohorte } from './Explications';
-import { TableauKdigo, CarteKfre, Simulateur, SyntheseDossier, CourrierNephro, MessagePatient } from './Outils';
+import { TableauKdigo, CarteKfre, Simulateur, SyntheseDossier, CourrierNephro } from './Outils';
 import { TableauDeBord, Journal } from './Pilotage';
 import { dfgCkdEpi } from './clinique';
 import { supabase } from './supabase';
 import { ImportLabo, Rappels } from './Echanges';
 import { bundleFhir, telechargerJson } from './fhir';
+import { Coquille, EnTete, Avatar, couleurDe, enTransition } from './Coquille';
+import { Icone } from './Icones';
+import { SuiviDomicile } from './Suivi';
+import { ConversationMedecin, DemandesPatient, Demandes, aTraiter } from './EchangesMedecin';
+import { OrdonnanceElectronique, AvisNephrologue } from './ReseauMedecin';
 
 // Onglet CHARLS : chargé seulement en local (npm run dev), jamais dans la version en ligne.
 const CohorteCharls = import.meta.env.DEV ? lazy(() => import('./CohorteCharls')) : null;
-// Changer d'écran en douceur (View Transitions) : le navigateur photographie l'écran avant,
-// applique le changement, puis anime le passage de l'ancien au nouveau (animations dans yaqadha.css).
-// flushSync force React à afficher le nouvel écran tout de suite, pendant la transition.
-// Navigateur trop ancien ou « réduire les animations » activé : changement immédiat, comme avant.
-function enTransition(changer) {
-  const sansAnimation = !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (sansAnimation) { changer(); return; }
-  document.startViewTransition(() => flushSync(changer));
-}
-
 const terrain = p => [p.diabete && 'Diabète', p.hta && 'HTA'].filter(Boolean);
 const enAttente = p => p.alertes.filter(a => a.statut === 'en_attente').length;
+
+// Le titre affiché en haut de chaque onglet (dans l'en-tête, à gauche)
+const TITRES = {
+  tableau: 'Tableau de bord', patients: 'Patients à risque', journal: 'Journal des décisions',
+  demandes: 'Rendez-vous et demandes', rappels: 'Rappels aux patients', import: 'Import du laboratoire', evaluation: 'Évaluation du modèle',
+  regles: 'Règles cliniques', charls: 'Cohorte CHARLS', cohorte: 'Cohorte Tawam',
+};
 
 export default function Medecin({ quitter }) {
   const [patients, setPatients] = useState(null);
   const [choisi, setChoisi] = useState(null); // id du patient ouvert
   const [erreur, setErreur] = useState('');
   const [vue, setVue] = useState('tableau'); // onglet affiché : le tableau de bord en premier
+  // Recherche et filtre de la liste : gardés ici, car la recherche se tape dans l'en-tête, sur n'importe quel onglet
+  const [recherche, setRecherche] = useState('');
+  const [filtre, setFiltre] = useState('tous');
 
   // Recharge la base, enregistre les nouvelles alertes, puis recharge si besoin
   async function rafraichir() {
@@ -63,6 +66,28 @@ export default function Medecin({ quitter }) {
         setAnnonce(`Nouveau bilan pour ${nomDe(b.patient_id)} : DFG ${b.dfg}`);
         recharger();
       })
+      // Lot C : un message, une demande de rendez-vous ou de renouvellement arrive
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, ({ new: m }) => {
+        setAnnonce(`Nouveau message de ${nomDe(m.patient_id)}`);
+        recharger();
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rendez_vous' }, ({ new: r }) => {
+        setAnnonce(`${nomDe(r.patient_id)} demande un rendez-vous`);
+        recharger();
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'demandes_renouvellement' }, ({ new: d }) => {
+        setAnnonce(`${nomDe(d.patient_id)} demande un renouvellement`);
+        recharger();
+      })
+      // Lot D : la pharmacie a traité une ordonnance, le néphrologue a répondu
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ordonnances' }, ({ new: o }) => {
+        setAnnonce(`Ordonnance de ${nomDe(o.patient_id)} ${o.statut === 'delivree' ? 'délivrée' : 'refusée'} par la pharmacie`);
+        recharger();
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'avis_nephro' }, ({ new: a }) => {
+        setAnnonce(`Le néphrologue a répondu pour ${nomDe(a.patient_id)}`);
+        recharger();
+      })
       .subscribe();
     return () => { clearTimeout(minuteur); supabase.removeChannel(canal); };
   }, []);
@@ -74,64 +99,66 @@ export default function Medecin({ quitter }) {
 
   const patient = patients?.find(p => p.id === choisi);
 
-  // Sur téléphone, les onglets sont rangés derrière le bouton ☰ : choisir un onglet referme le menu
-  const [menuOuvert, setMenuOuvert] = useState(false);
   // aller(onglet, en plus) : change d'onglet ; « en plus » regroupe un autre changement dans la même animation
-  const aller = (v, enPlus) => enTransition(() => { setVue(v); enPlus?.(); setMenuOuvert(false); window.scrollTo(0, 0); });
+  const aller = (v, enPlus) => enTransition(() => { setVue(v); enPlus?.(); window.scrollTo(0, 0); });
   const ouvrirDepuis = id => aller('patients', () => setChoisi(id));
-  useEffect(() => {
-    if (!menuOuvert) return;
-    const fermer = e => { if (e.key === 'Escape') setMenuOuvert(false); };
-    document.addEventListener('keydown', fermer);
-    document.body.classList.add('menu-ouvert'); // la page derrière ne défile plus
-    return () => { document.removeEventListener('keydown', fermer); document.body.classList.remove('menu-ouvert'); };
-  }, [menuOuvert]);
+  const alertesEnAttente = patients?.reduce((n, p) => n + enAttente(p), 0) ?? 0;
+  const demandesEnAttente = patients?.reduce((n, p) => n + aTraiter(p), 0) ?? 0;
+
+  // Taper dans la recherche de l'en-tête ouvre la liste des patients, filtrée
+  function rechercher(texte) {
+    setRecherche(texte);
+    if (vue !== 'patients' || patient) aller('patients', () => setChoisi(null));
+  }
+
+  // Les onglets de la barre latérale : id, libellé, icône
+  const onglet = (id, libelle, icone, enPlus) => ({ id, libelle, icone, actif: vue === id && !(id === 'patients' && patient), aller: () => aller(id, enPlus) });
+  const menu = [
+    onglet('tableau', 'Tableau de bord', 'maison'),
+    { ...onglet('patients', 'Patients à risque', 'patients', () => setChoisi(null)), nombre: alertesEnAttente },
+    { ...onglet('demandes', 'Demandes', 'calendrier'), nombre: demandesEnAttente },
+    onglet('journal', 'Journal des décisions', 'journal'),
+    onglet('rappels', 'Rappels aux patients', 'envoyer'),
+    onglet('import', 'Import du laboratoire', 'importer'),
+    // Onglets provisoires : seulement pour comprendre le prototype
+    { section: 'Pour comprendre' },
+    onglet('evaluation', 'Évaluation du modèle', 'graphique'),
+    onglet('regles', 'Règles cliniques', 'regles'),
+    ...(CohorteCharls ? [onglet('charls', 'Cohorte CHARLS (local)', 'base')] : []),
+    onglet('cohorte', 'Cohorte Tawam', 'globe'),
+  ];
+
+  const enTete = (
+    <EnTete
+      titre={patient && vue === 'patients' ? 'Dossier patient' : TITRES[vue]}
+      recherche={{ valeur: recherche, changer: rechercher, placeholder: 'Rechercher un patient…' }}
+      boutons={[{ icone: 'message', libelle: 'Rendez-vous et demandes', nombre: demandesEnAttente, action: () => aller('demandes') },
+        { icone: 'cloche', libelle: 'Alertes à décider', nombre: alertesEnAttente, action: () => aller('patients', () => { setChoisi(null); setFiltre('attente'); }) }]}
+      utilisateur={{ nom: 'Dr. Démo', role: 'Médecin généraliste', couleur: 'violet' }}
+    />
+  );
 
   return (
-    <div className="cabinet">
-      <aside className={menuOuvert ? 'rail ouvert' : 'rail'}>
-        <div className="rail-haut">
-          <Logo />
-          <button className="burger" aria-label={menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={menuOuvert}
-            aria-controls="menu-medecin" onClick={() => setMenuOuvert(!menuOuvert)}>
-            <span /><span /><span />
-          </button>
-        </div>
-        <nav id="menu-medecin">
-          <button className={vue === 'tableau' ? 'actif' : ''} onClick={() => aller('tableau')}>Tableau de bord</button>
-          <button className={vue === 'patients' && !patient ? 'actif' : ''} onClick={() => aller('patients', () => setChoisi(null))}>Patients à risque</button>
-          <button className={vue === 'journal' ? 'actif' : ''} onClick={() => aller('journal')}>Journal des décisions</button>
-          <button className={vue === 'rappels' ? 'actif' : ''} onClick={() => aller('rappels')}>Rappels aux patients</button>
-          <button className={vue === 'import' ? 'actif' : ''} onClick={() => aller('import')}>Import du laboratoire</button>
-          {/* Onglets provisoires : seulement pour comprendre le prototype */}
-          <p className="rail-titre">Pour comprendre</p>
-          <button className={vue === 'evaluation' ? 'actif' : ''} onClick={() => aller('evaluation')}>Évaluation du modèle</button>
-          <button className={vue === 'regles' ? 'actif' : ''} onClick={() => aller('regles')}>Règles cliniques</button>
-          {CohorteCharls && <button className={vue === 'charls' ? 'actif' : ''} onClick={() => aller('charls')}>Cohorte CHARLS (local)</button>}
-          <button className={vue === 'cohorte' ? 'actif' : ''} onClick={() => aller('cohorte')}>Cohorte Tawam</button>
-        </nav>
-        <div className="rail-pied">
-          <span>Dr. Démo</span>
-          <button onClick={quitter}>Se déconnecter</button>
-        </div>
-      </aside>
-
-      <main className={vue === 'tableau' ? 'contenu large' : 'contenu'}>
-        {erreur && <p className="erreur">La base ne répond pas : {erreur}</p>}
-        {!erreur && !patients && <p className="attente">Chargement des dossiers…</p>}
-        {vue === 'patients' && patients && !patient && <Liste patients={patients} ouvrir={id => enTransition(() => { setChoisi(id); window.scrollTo(0, 0); })} />}
-        {vue === 'patients' && patient && <Fiche patient={patient} retour={() => enTransition(() => setChoisi(null))} rafraichir={rafraichir} />}
-        {vue === 'tableau' && patients && <TableauDeBord patients={patients} urgences={<AlertesUrgentes patients={patients} ouvrir={ouvrirDepuis} />} />}
-        {vue === 'journal' && patients && <Journal patients={patients} ouvrir={ouvrirDepuis} />}
-        {vue === 'rappels' && patients && <Rappels patients={patients} rafraichir={rafraichir} />}
-        {vue === 'import' && patients && <ImportLabo patients={patients} rafraichir={rafraichir} />}
-        {vue === 'evaluation' && <Evaluation />}
-        {vue === 'regles' && patients && <Regles patients={patients} />}
-        {CohorteCharls && vue === 'charls' && <Suspense fallback={<p className="vide">Chargement…</p>}><CohorteCharls /></Suspense>}
-        {vue === 'cohorte' && <Cohorte />}
-      </main>
-      {annonce && <div className="annonce" role="status">{annonce}</div>}
-    </div>
+    <Coquille espace="medecin" menu={menu} enTete={enTete} large={vue === 'tableau'} annonce={annonce}
+      pied={<><span>Yaqadha · Espace médecin</span><small>Veiller sur le rein, avant la dialyse</small>
+        <button onClick={quitter}><Icone nom="sortie" taille={18} /> Se déconnecter</button></>}>
+      {erreur && <p className="erreur">La base ne répond pas : {erreur}</p>}
+      {!erreur && !patients && <p className="attente">Chargement des dossiers…</p>}
+      {vue === 'patients' && patients && !patient && (
+        <Liste patients={patients} filtre={filtre} setFiltre={setFiltre} recherche={recherche}
+          ouvrir={id => enTransition(() => { setChoisi(id); window.scrollTo(0, 0); })} />
+      )}
+      {vue === 'patients' && patient && <Fiche patient={patient} retour={() => enTransition(() => setChoisi(null))} rafraichir={rafraichir} />}
+      {vue === 'tableau' && patients && <TableauDeBord patients={patients} urgences={<AlertesUrgentes patients={patients} ouvrir={ouvrirDepuis} />} />}
+      {vue === 'demandes' && patients && <Demandes patients={patients} rafraichir={rafraichir} ouvrir={ouvrirDepuis} />}
+      {vue === 'journal' && patients && <Journal patients={patients} ouvrir={ouvrirDepuis} />}
+      {vue === 'rappels' && patients && <Rappels patients={patients} rafraichir={rafraichir} />}
+      {vue === 'import' && patients && <ImportLabo patients={patients} rafraichir={rafraichir} />}
+      {vue === 'evaluation' && <Evaluation />}
+      {vue === 'regles' && patients && <Regles patients={patients} />}
+      {CohorteCharls && vue === 'charls' && <Suspense fallback={<p className="vide">Chargement…</p>}><CohorteCharls /></Suspense>}
+      {vue === 'cohorte' && <Cohorte />}
+    </Coquille>
   );
 }
 
@@ -146,14 +173,27 @@ const FILTRES = {
   retard: { nom: 'Dépistage à faire', garder: p => !p.analyse.faits.aUnBilan || p.analyse.faits.joursDepuisBilan > 365 },
 };
 
-function Liste({ patients, ouvrir }) {
-  const [filtre, setFiltre] = useState('tous');
-  const [recherche, setRecherche] = useState('');
+// Le statut affiché en pastille dans la liste (comme la colonne « Statut » de la maquette)
+function statut(p) {
+  if (enAttente(p) > 0) return ['Alerte à valider', 'violet'];
+  if (p.analyse.ia.statut === 'mrc_presente' || p.analyse.niveau === 'eleve') return ['Suivi rapproché', 'ambre'];
+  if (p.analyse.ia.statut === 'pas_de_bilan') return ['À dépister', 'gris'];
+  return ['Stable', 'teal'];
+}
+const PAR_PAGE = 8;
+
+function Liste({ patients, filtre, setFiltre, recherche, ouvrir }) {
+  const [page, setPage] = useState(0);
   const visibles = patients
     .filter(FILTRES[filtre].garder)
     .filter(p => p.nom.toLowerCase().includes(recherche.trim().toLowerCase()));
   const eleves = patients.filter(p => p.analyse.niveau === 'eleve').length;
   const aValider = patients.reduce((n, p) => n + enAttente(p), 0);
+  // Pagination : 8 patients par page ; si le filtre réduit la liste, on revient sur une page qui existe
+  const nbPages = Math.max(1, Math.ceil(visibles.length / PAR_PAGE));
+  const pageActuelle = Math.min(page, nbPages - 1);
+  const surLaPage = visibles.slice(pageActuelle * PAR_PAGE, (pageActuelle + 1) * PAR_PAGE);
+  const choisirFiltre = cle => { setFiltre(cle); setPage(0); };
 
   return (
     <>
@@ -164,9 +204,8 @@ function Liste({ patients, ouvrir }) {
       </p>
 
       <div className="filtres-liste">
-        <input type="search" placeholder="Rechercher un patient" value={recherche} onChange={e => setRecherche(e.target.value)} />
         {Object.entries(FILTRES).map(([cle, f]) => (
-          <button key={cle} className={filtre === cle ? 'actif' : ''} onClick={() => setFiltre(cle)}>
+          <button key={cle} className={filtre === cle ? 'actif' : ''} onClick={() => choisirFiltre(cle)}>
             {f.nom} <small>{patients.filter(f.garder).length}</small>
           </button>
         ))}
@@ -174,18 +213,37 @@ function Liste({ patients, ouvrir }) {
 
       <div className="registre">
         <div className="registre-tete">
-          <span>Patient</span><span>Terrain</span><span>Dernier DFG</span><span>Risque</span><span>À valider</span>
+          <span>Patient</span><span>Terrain</span><span>Dernier DFG</span><span>Risque IA</span><span>Statut</span><span>À valider</span>
         </div>
-        {visibles.length === 0 && <p className="vide aucun">Aucun patient ne correspond à ce filtre.</p>}
-        {visibles.map(p => (
-          <button key={p.id} className="ligne" onClick={() => ouvrir(p.id)}>
-            <span className="qui"><strong>{p.nom}</strong><small>{p.age} ans</small></span>
-            <span className="puces">{terrain(p).map(t => <i key={t}>{t}</i>)}</span>
-            <span className="chiffre">{p.bilans.at(-1)?.dfg ?? <small>Aucun bilan</small>}</span>
-            <Jauge analyse={p.analyse} />
-            <span className={enAttente(p) ? 'compte' : 'compte vide'}>{enAttente(p)}</span>
-          </button>
-        ))}
+        {visibles.length === 0 && <p className="vide aucun">Aucun patient ne correspond{recherche ? ` à « ${recherche} »` : ' à ce filtre'}.</p>}
+        {surLaPage.map(p => {
+          const [libelle, couleur] = statut(p);
+          return (
+            <button key={p.id} className="ligne" onClick={() => ouvrir(p.id)}>
+              <span className="qui">
+                <Avatar nom={p.nom} couleur={couleurDe(p.id)} />
+                <span><strong>{p.nom}</strong><small>{p.age} ans · {p.sexe === 'F' ? 'Femme' : 'Homme'}</small></span>
+              </span>
+              <span className="puces">{terrain(p).map(t => <i key={t}>{t}</i>)}</span>
+              <span className="chiffre">{p.bilans.at(-1)?.dfg ?? <small>Aucun bilan</small>}</span>
+              <Jauge analyse={p.analyse} />
+              <span className="statut"><i className={`pastille-statut ${couleur}`}>{libelle}</i></span>
+              <span className={enAttente(p) ? 'compte' : 'compte vide'}>{enAttente(p)}</span>
+            </button>
+          );
+        })}
+        {visibles.length > PAR_PAGE && (
+          <div className="pagination">
+            <span>Affichage de {pageActuelle * PAR_PAGE + 1} à {Math.min((pageActuelle + 1) * PAR_PAGE, visibles.length)} sur {visibles.length} patients</span>
+            <div>
+              <button aria-label="Page précédente" disabled={pageActuelle === 0} onClick={() => setPage(pageActuelle - 1)}><Icone nom="gauche" taille={16} /></button>
+              {Array.from({ length: nbPages }, (_, i) => (
+                <button key={i} className={i === pageActuelle ? 'actif' : ''} aria-current={i === pageActuelle ? 'page' : undefined} onClick={() => setPage(i)}>{i + 1}</button>
+              ))}
+              <button aria-label="Page suivante" disabled={pageActuelle === nbPages - 1} onClick={() => setPage(pageActuelle + 1)}><Icone nom="droite" taille={16} /></button>
+            </div>
+          </div>
+        )}
       </div>
       <p className="note">
         Risque de MRC à 4 ans, prédit par une régression logistique apprise sur 6 337 adultes de la cohorte CHARLS (Chine)
@@ -272,9 +330,14 @@ function Fiche({ patient, retour, rafraichir }) {
     <>
       <button className="retour" onClick={retour}>Tous les patients</button>
       <header className="fiche-tete">
-        <h1>{patient.nom}</h1>
-        <span>{patient.age} ans</span>
-        <span className="puces">{terrain(patient).map(t => <i key={t}>{t}</i>)}</span>
+        <Avatar nom={patient.nom} couleur={couleurDe(patient.id)} grand />
+        <div className="fiche-identite">
+          <h1>{patient.nom}</h1>
+          <p>
+            <span>{patient.age} ans · {patient.sexe === 'F' ? 'Femme' : 'Homme'}</span>
+            <span className="puces">{terrain(patient).map(t => <i key={t}>{t}</i>)}</span>
+          </p>
+        </div>
         <button className="export-fhir" onClick={() => telechargerJson(bundleFhir(patient), `${patient.nom.replace(/\s+/g, '-')}.fhir.json`)}>
           Exporter le dossier (FHIR)
         </button>
@@ -309,6 +372,28 @@ function Fiche({ patient, retour, rafraichir }) {
 
         <TableauKdigo dfg={faits.dfg} rac={faits.rac} />
         {ia.statut === 'calcule' && <Simulateur key={`${patient.id}-${faits.dfg}`} patient={patient} dfg={faits.dfg} />}
+
+        {/* Sous le KDIGO : les décisions à prendre (alertes) puis le courrier, dans la colonne de gauche */}
+        <section className="alertes-proposees">
+          <h2>Alertes proposées</h2>
+          {patient.alertes.length === 0 && <p className="vide">Aucune alerte pour ce patient.</p>}
+          {patient.alertes.map(a => (
+            <div key={a.id} className={`alerte ${a.statut}`}>
+              <p>{a.message}</p>
+              {a.statut === 'en_attente' ? (
+                <div className="actions">
+                  <button className="plein" onClick={() => decider(a.id, 'validee')}>Valider</button>
+                  <button onClick={() => decider(a.id, 'rejetee')}>Rejeter</button>
+                </div>
+              ) : (
+                <em>{a.statut === 'validee' ? 'Validée' : 'Rejetée'} par le médecin</em>
+              )}
+            </div>
+          ))}
+        </section>
+        <OrdonnanceElectronique key={`ordonnance-${patient.id}`} patient={patient} rafraichir={rafraichir} />
+        <AvisNephrologue key={`avis-${patient.id}`} patient={patient} rafraichir={rafraichir} />
+        <CourrierNephro key={patient.id} patient={patient} />
         </div>
 
         <aside className="fiche-cote">
@@ -321,27 +406,11 @@ function Fiche({ patient, retour, rafraichir }) {
             {ia.statut === 'calcule' && <Explication ia={ia} />}
           </section>
 
-          <MessagePatient key={`message-${patient.id}`} patient={patient} rafraichir={rafraichir} />
+          <DemandesPatient key={`demandes-${patient.id}`} patient={patient} rafraichir={rafraichir} />
+          <ConversationMedecin key={`message-${patient.id}`} patient={patient} rafraichir={rafraichir} />
+          <SuiviDomicile key={`suivi-${patient.id}`} patient={patient} rafraichir={rafraichir} />
           <SyntheseDossier patient={patient} />
-          <CourrierNephro key={patient.id} patient={patient} />
 
-          <section>
-            <h2>Alertes proposées</h2>
-            {patient.alertes.length === 0 && <p className="vide">Aucune alerte pour ce patient.</p>}
-            {patient.alertes.map(a => (
-              <div key={a.id} className={`alerte ${a.statut}`}>
-                <p>{a.message}</p>
-                {a.statut === 'en_attente' ? (
-                  <div className="actions">
-                    <button className="plein" onClick={() => decider(a.id, 'validee')}>Valider</button>
-                    <button onClick={() => decider(a.id, 'rejetee')}>Rejeter</button>
-                  </div>
-                ) : (
-                  <em>{a.statut === 'validee' ? 'Validée' : 'Rejetée'} par le médecin</em>
-                )}
-              </div>
-            ))}
-          </section>
         </aside>
       </div>
     </>

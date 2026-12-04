@@ -40,6 +40,16 @@ export default function Connexion() {
           rappelle les dépistages et propose des alertes que le médecin valide.
         </p>
         <small>Prototype de démonstration. Tous les patients sont fictifs.</small>
+
+        {/* Le même message en arabe, écrit de droite à gauche */}
+        <div className="accueil-ar" dir="rtl" lang="ar">
+          <h2>الوقاية من أمراض الكلى قبل أن تستفحل.</h2>
+          <p>
+            يرصد تطبيق يقظة مرضى السكري وارتفاع ضغط الدم المعرّضين للخطر،
+            ويذكّر بمواعيد الفحوص، ويقترح تنبيهات يصادق عليها الطبيب.
+          </p>
+          <small>نموذج تجريبي للعرض. جميع المرضى افتراضيون.</small>
+        </div>
       </section>
 
       <section className="accueil-choix">

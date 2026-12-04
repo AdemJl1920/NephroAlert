@@ -1,0 +1,66 @@
+{
+  "_statut": "À VALIDER PAR UN MÉDECIN avant toute utilisation réelle. Liste courte pour le prototype, non exhaustive.",
+  "_sources": {
+    "KDIGO2024": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD, chapitre 4.4 (médicaments et sécurité)",
+    "KDIGO2022": "KDIGO 2022 Clinical Practice Guideline for Diabetes Management in CKD (metformine)",
+    "ANSM": "ANSM, résumés des caractéristiques du produit (RCP) des médicaments concernés"
+  },
+  "medicaments": [
+    {
+      "classe": "AINS (anti-inflammatoires non stéroïdiens)",
+      "motsCles": ["ibuprofène", "ibuprofene", "diclofénac", "diclofenac", "kétoprofène", "ketoprofene", "naproxène", "naproxene", "piroxicam", "indométacine", "indometacine", "célécoxib", "celecoxib", "acide méfénamique", "nimésulide", "nimesulide", "aspirine 500", "aspirine 1000"],
+      "ains": true,
+      "regles": [
+        { "dfgMax": 30, "niveau": "contre-indique", "message": "AINS contre-indiqué quand le DFG est sous 30." },
+        { "dfgMax": 60, "niveau": "eviter", "message": "AINS à éviter en maladie rénale chronique (risque d'insuffisance rénale aiguë) ; préférer le paracétamol." }
+      ],
+      "source": "KDIGO2024"
+    },
+    {
+      "classe": "Metformine",
+      "motsCles": ["metformine", "glucophage", "stagid"],
+      "regles": [
+        { "dfgMax": 30, "niveau": "contre-indique", "message": "Metformine contre-indiquée quand le DFG est sous 30." },
+        { "dfgMax": 45, "niveau": "adapter", "message": "Metformine : réduire la dose (1000 mg par jour au plus) quand le DFG est entre 30 et 44." }
+      ],
+      "source": "KDIGO2022"
+    },
+    {
+      "classe": "Aminosides",
+      "motsCles": ["gentamicine", "amikacine", "tobramycine", "streptomycine"],
+      "regles": [
+        { "dfgMax": 999, "niveau": "eviter", "message": "Aminoside néphrotoxique : durée la plus courte possible, dose adaptée au DFG, surveillance de la créatinine." }
+      ],
+      "source": "KDIGO2024"
+    },
+    {
+      "classe": "Lithium",
+      "motsCles": ["lithium", "téralithe", "teralithe"],
+      "regles": [
+        { "dfgMax": 60, "niveau": "eviter", "message": "Lithium néphrotoxique : avis spécialisé si le DFG est sous 60, lithémie et créatinine à surveiller." }
+      ],
+      "source": "KDIGO2024"
+    },
+    {
+      "classe": "Spironolactone",
+      "motsCles": ["spironolactone", "aldactone"],
+      "regles": [
+        { "dfgMax": 30, "niveau": "eviter", "message": "Spironolactone : risque d'hyperkaliémie quand le DFG est sous 30 ; contrôler la kaliémie." }
+      ],
+      "source": "ANSM"
+    }
+  ],
+  "associations": [
+    {
+      "nom": "« Triple whammy » : IEC ou ARA2 + diurétique + AINS",
+      "groupes": [
+        ["ramipril", "énalapril", "enalapril", "périndopril", "perindopril", "captopril", "lisinopril", "losartan", "valsartan", "irbésartan", "irbesartan", "candésartan", "candesartan", "telmisartan"],
+        ["furosémide", "furosemide", "hydrochlorothiazide", "indapamide", "spironolactone", "torasémide", "torasemide"],
+        ["ibuprofène", "ibuprofene", "diclofénac", "diclofenac", "kétoprofène", "ketoprofene", "naproxène", "naproxene", "piroxicam", "indométacine", "indometacine", "célécoxib", "celecoxib"]
+      ],
+      "niveau": "contre-indique",
+      "message": "Association IEC/ARA2 + diurétique + AINS : risque élevé d'insuffisance rénale aiguë, à éviter.",
+      "source": "KDIGO2024"
+    }
+  ]
+}

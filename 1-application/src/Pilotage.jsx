@@ -3,6 +3,7 @@
 // - Journal des décisions (traçabilité : qui a validé ou rejeté quelle alerte, et quand)
 import { stadeG, STADES_G } from './clinique';
 import './outils.css';
+import { Icone } from './Icones';
 
 export const LIBELLES_ALERTES = {
   risque_ia: 'Risque élevé prédit par l\'IA',
@@ -12,6 +13,9 @@ export const LIBELLES_ALERTES = {
   nephrotoxique: 'Médicament néphrotoxique',
   hta_non_controlee: 'HTA non contrôlée',
   depistage_retard: 'Dépistage en retard',
+  glycemie_elevee: 'Glycémie élevée à domicile',
+  symptomes: 'Symptômes signalés',
+  observance: 'Observance faible',
 };
 
 // Une barre horizontale : nom, barre proportionnelle, effectif
@@ -58,11 +62,12 @@ export function TableauDeBord({ patients, urgences }) {
       <h1>Tableau de bord</h1>
       <p className="resume">Vue d'ensemble de la population suivie : dépistage, niveaux de risque et alertes.</p>
 
+      {/* Chaque indicateur : une icône dans un carré à gauche, le chiffre et le libellé à droite */}
       <div className="indicateurs-pilotage">
-        <div><b>{patients.length}</b><span>patients suivis</span></div>
-        <div><b>{aRisque.length ? Math.round((aJour / aRisque.length) * 100) : 0} %</b><span>dépistés depuis moins d'un an</span><small>{aJour} sur {aRisque.length} diabétiques ou hypertendus</small></div>
-        <div className="attention"><b>{compte('en_attente')}</b><span>alertes à décider</span></div>
-        <div><b>{compte('validee')}</b><span>alertes validées</span><small>{compte('rejetee')} rejetées</small></div>
+        <div><i className="kpi-icone"><Icone nom="patients" taille={26} /></i><b>{patients.length}</b><span>patients suivis</span></div>
+        <div><i className="kpi-icone"><Icone nom="activite" taille={26} /></i><b>{aRisque.length ? Math.round((aJour / aRisque.length) * 100) : 0} %</b><span>dépistés depuis moins d'un an</span><small>{aJour} sur {aRisque.length} diabétiques ou hypertendus</small></div>
+        <div className="attention"><i className="kpi-icone"><Icone nom="cloche" taille={26} /></i><b>{compte('en_attente')}</b><span>alertes à décider</span></div>
+        <div><i className="kpi-icone"><Icone nom="coche" taille={26} /></i><b>{compte('validee')}</b><span>alertes validées</span><small>{compte('rejetee')} rejetées</small></div>
       </div>
 
       <div className="liste-grille">

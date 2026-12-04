@@ -8,7 +8,6 @@ import { STADES_G, STADES_A, stadeG, stadeA, niveauKdigo, NIVEAUX_KDIGO, kfre, p
 import { probabilite, MODELE } from './modeleIA';
 import { syntheseDossier, courrierNephro } from './redaction';
 import { pageCourrier } from './courrierPdf';
-import { envoyerRappels } from './donnees';
 import './outils.css';
 
 // ---------- 1. Le tableau KDIGO ----------
@@ -161,48 +160,4 @@ export function CourrierNephro({ patient }) {
   );
 }
 
-// ---------- 6. Message au patient ----------
-// Le médecin écrit un message libre ; le patient le reçoit en direct dans son application
-// (ou par SMS simulé s'il n'a pas de compte).
-export function MessagePatient({ patient, rafraichir }) {
-  const [texte, setTexte] = useState('');
-  const [etat, setEtat] = useState({ envoi: false, info: '', erreur: '' });
-  const canal = patient.user_id ? 'application' : 'sms';
-  const envoyes = patient.rappels.filter(r => r.type === 'message').slice(0, 3);
-
-  async function envoyer(e) {
-    e.preventDefault();
-    setEtat({ envoi: true, info: '', erreur: '' });
-    try {
-      await envoyerRappels([{ patient_id: patient.id, type: 'message', detail: texte.trim(), canal }]);
-      setTexte('');
-      setEtat({ envoi: false, info: canal === 'application' ? 'Message envoyé dans l\'application du patient.' : 'Message envoyé par SMS (simulé).', erreur: '' });
-      await rafraichir();
-    } catch (err) { setEtat({ envoi: false, info: '', erreur: err.message }); }
-  }
-
-  return (
-    <section className="message-patient">
-      <h2>Message au patient</h2>
-      <form onSubmit={envoyer}>
-        <textarea rows={4} maxLength={600} placeholder={`Écrire à ${patient.nom.split(' ')[0]}…`} value={texte} onChange={e => setTexte(e.target.value)} />
-        <div className="actions">
-          <small>{canal === 'application' ? 'Reçu en direct dans son application' : 'Pas de compte : envoi par SMS (simulé)'} · {texte.length}/600</small>
-          <button className="plein" disabled={!texte.trim() || etat.envoi}>{etat.envoi ? 'Envoi…' : 'Envoyer'}</button>
-        </div>
-      </form>
-      {etat.info && <p className="succes">{etat.info}</p>}
-      {etat.erreur && <p className="erreur">{etat.erreur}</p>}
-      {envoyes.length > 0 && (
-        <ul className="historique-messages">
-          {envoyes.map(r => (
-            <li key={r.id}>
-              <span>{r.detail}</span>
-              <small>{new Date(r.envoye_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} · {r.lu_le ? 'Lu' : r.canal === 'application' ? 'Pas encore lu' : 'SMS (simulé)'}</small>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
+// ---------- 6. Message au patient : remplacé au lot C par ConversationMedecin (EchangesMedecin.jsx) ----------

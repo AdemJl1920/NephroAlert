@@ -1,4 +1,4 @@
-// moteur.js : le moteur de décision de NéphroAlert
+// moteur.js : le moteur de décision de Yaqadha
 // Deux étages :
 //   1) l'IA apprise (modeleIA.js) calcule un risque de MRC ;
 //   2) le moteur de règles json-rules-engine lit regles.json et décide des alertes.
@@ -7,16 +7,24 @@
 import { Engine } from 'json-rules-engine';
 import REGLES from './regles.json';
 import { predireRisque, MODELE } from './modeleIA';
+import SEUILS_DEFAUT from './seuilsDefaut.json';
 
 const JOUR = 24 * 60 * 60 * 1000;
 const joursEntre = (a, b) => (new Date(b) - new Date(a)) / JOUR;
 
-// Le moteur est construit une seule fois, avec les 8 règles du fichier JSON
+// Le moteur est construit une seule fois, avec les règles du fichier JSON
 const moteur = new Engine([], { allowUndefinedFacts: true });
 for (const r of REGLES) moteur.addRule({ name: r.name, conditions: r.conditions, event: r.event });
 
 // Étape 1 : transformer les données brutes du patient en "faits" simples
-function calculerFaits(patient, bilans, mesures, prescriptions, aujourdhui) {
+// Les 6 questions du questionnaire, dans l'ordre, avec le mot affiché dans l'alerte du médecin
+export const SYMPTOMES = {
+  oedemes: 'œdèmes', urines_mousseuses: 'urines mousseuses', urines_rares: 'urines rares',
+  fatigue: 'fatigue inhabituelle', essoufflement: 'essoufflement', ains_sans_ordonnance: 'anti-inflammatoire sans ordonnance',
+};
+
+// suivi : ce que le patient renseigne chez lui (lot B) : questionnaires, prises de médicaments, seuils réglés par le médecin
+function calculerFaits(patient, bilans, mesures, prescriptions, aujourdhui, suivi = {}) {
   const tries = [...bilans].sort((a, b) => new Date(a.date_bilan) - new Date(b.date_bilan));
   const dernier = tries.at(-1);
 
@@ -34,6 +42,23 @@ function calculerFaits(patient, bilans, mesures, prescriptions, aujourdhui) {
     .sort((a, b) => new Date(b.date_mesure) - new Date(a.date_mesure))
     .slice(0, 7);
   const moy = cle => tensions.length ? Math.round(tensions.reduce((s, m) => s + m[cle], 0) / tensions.length) : null;
+
+  // Les cibles du patient : celles réglées par le médecin, sinon les valeurs par défaut (seuilsDefaut.json)
+  const seuils = { ...SEUILS_DEFAUT, ...(suivi.seuils ?? {}) };
+
+  // Glycémie à jeun : moyenne des 7 dernières auto-mesures
+  const glycemies = [...mesures].filter(m => m.glycemie != null)
+    .sort((a, b) => new Date(b.date_mesure) - new Date(a.date_mesure)).slice(0, 7);
+  const glycemieMoyenne = glycemies.length ? Math.round((glycemies.reduce((s, m) => s + Number(m.glycemie), 0) / glycemies.length) * 100) / 100 : null;
+
+  // Dernier questionnaire de symptômes : quelles réponses « oui » ?
+  const questionnaire = [...(suivi.questionnaires ?? [])].sort((a, b) => new Date(b.rempli_le) - new Date(a.rempli_le))[0];
+  const symptomes = questionnaire ? Object.keys(SYMPTOMES).filter(cle => questionnaire[cle]) : [];
+
+  // Observance sur 7 jours : parmi les prises que le patient a notées, combien « pris » ?
+  const prises7j = (suivi.prises ?? []).filter(p => joursEntre(p.jour, aujourdhui) <= 7);
+  const prisesPrises = prises7j.filter(p => p.statut === 'pris').length;
+  const observance7j = prises7j.length ? prisesPrises / prises7j.length : null;
 
   const ains = prescriptions.find(p => p.est_ains);
   const ia = predireRisque(patient, dernier);
@@ -57,6 +82,22 @@ function calculerFaits(patient, bilans, mesures, prescriptions, aujourdhui) {
       diastoliqueMoyenne: moy('diastolique'),
       risqueIA: ia.statut === 'calcule' ? ia.proba : null,
       risqueIApourcent: ia.statut === 'calcule' ? String(ia.pourcent).replace('.', ',') : null,
+      // Lot B : suivi à domicile
+      seuilSystolique: seuils.systolique_max,
+      seuilDiastolique: seuils.diastolique_max,
+      seuilGlycemie: Number(seuils.glycemie_max),
+      seuilGlycemieTexte: String(seuils.glycemie_max).replace('.', ','),
+      nbGlycemies: glycemies.length,
+      glycemieMoyenne,
+      glycemieMoyenneTexte: glycemieMoyenne == null ? null : String(glycemieMoyenne).replace('.', ','),
+      nbSymptomes: symptomes.length,
+      listeSymptomes: symptomes.map(cle => SYMPTOMES[cle]).join(', '),
+      dateQuestionnaire: questionnaire ? new Date(questionnaire.rempli_le).toLocaleDateString('fr-FR') : null,
+      joursDepuisQuestionnaire: questionnaire ? Math.round(joursEntre(questionnaire.rempli_le, aujourdhui)) : null,
+      prisesNotees7j: prises7j.length,
+      prisesOubliees: prises7j.length - prisesPrises,
+      observance7j,
+      observancePourcent: observance7j == null ? null : Math.round(observance7j * 100),
     },
   };
 }
@@ -65,8 +106,8 @@ function calculerFaits(patient, bilans, mesures, prescriptions, aujourdhui) {
 const remplir = (texte, faits) => texte.replace(/\{(\w+)\}/g, (_, cle) => faits[cle] ?? '?');
 
 // Étape 2 : lancer le moteur de règles. C'est asynchrone (json-rules-engine renvoie une promesse).
-export async function analyserPatient(patient, bilans, mesures, prescriptions, aujourdhui = new Date()) {
-  const { ia, faits } = calculerFaits(patient, bilans, mesures, prescriptions, aujourdhui);
+export async function analyserPatient(patient, bilans, mesures, prescriptions, aujourdhui = new Date(), suivi = {}) {
+  const { ia, faits } = calculerFaits(patient, bilans, mesures, prescriptions, aujourdhui, suivi);
   const { events } = await moteur.run(faits);
   const alertes = events.map(e => ({ type: e.type, message: remplir(e.params.message, faits) }));
 

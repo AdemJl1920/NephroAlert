@@ -147,7 +147,8 @@ const NIVEAUX = { primaire: 'sarcelle', secondaire: 'ambre', tertiaire: 'corail'
 function lireCondition(c) {
   if (c.all) return c.all.map(lireCondition).join(' ET ');
   if (c.any) return `(${c.any.map(lireCondition).join(' OU ')})`;
-  const valeur = c.value === true ? 'vrai' : c.value === false ? 'faux' : String(c.value).replace('.', ',');
+  // Une valeur peut être un autre fait (ex. le seuil propre au patient) : on affiche alors son nom
+  const valeur = c.value?.fact ? c.value.fact : c.value === true ? 'vrai' : c.value === false ? 'faux' : String(c.value).replace('.', ',');
   return `${c.fact} ${OPERATEURS[c.operator] ?? c.operator} ${valeur}`;
 }
 

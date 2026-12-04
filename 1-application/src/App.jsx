@@ -3,13 +3,17 @@ import { supabase } from './supabase';
 import Connexion from './Connexion';
 import Medecin from './Medecin';
 import Patient from './Patient';
+import Pharmacie from './Pharmacie';
+import Nephrologue from './Nephrologue';
+import Aidant from './Aidant';
+import { typeDeCompte } from './donnees';
 import './index.css';
 import './yaqadha.css'; // l'identité visuelle Yaqadha, par-dessus les styles d'origine
 import './mobile.css'; // en dernier : les règles pour téléphone l'emportent
 
 export default function App() {
   const [session, setSession] = useState(undefined); // undefined = pas encore vérifié
-  const [role, setRole] = useState(null);            // 'medecin' ou 'patient'
+  const [role, setRole] = useState(null);            // 'medecin', 'patient', 'pharmacie', 'nephrologue' ou 'aidant'
 
   // Au démarrage : y a-t-il déjà quelqu'un de connecté ? Puis on écoute les connexions et déconnexions.
   useEffect(() => {
@@ -18,14 +22,13 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // Une fois connecté : ce compte est-il un médecin ?
-  // La base ne renvoie une ligne de "medecins" que si elle appartient au compte connecté.
+  // Une fois connecté : quel type de compte ? (médecin, pharmacie, néphrologue, aidant, sinon patient)
+  // Lot D : on cherche le compte dans chaque table de comptes (voir typeDeCompte dans donnees.js).
   const idCompte = session?.user.id;
   useEffect(() => {
     setRole(null);
     if (!idCompte) return;
-    supabase.from('medecins').select('user_id')
-      .then(({ data }) => setRole(data?.length > 0 ? 'medecin' : 'patient'));
+    typeDeCompte(idCompte).then(setRole).catch(() => setRole('patient'));
   }, [idCompte]);
 
   const quitter = () => supabase.auth.signOut();
@@ -33,6 +36,9 @@ export default function App() {
   if (session === undefined || (session && !role)) return <p className="attente plein-ecran">Chargement…</p>;
   if (!session) return <Connexion />;
   if (role === 'medecin') return <Medecin quitter={quitter} />;
+  if (role === 'pharmacie') return <Pharmacie quitter={quitter} compte={session.user} />;
+  if (role === 'nephrologue') return <Nephrologue quitter={quitter} compte={session.user} />;
+  if (role === 'aidant') return <Aidant quitter={quitter} />;
   return <Patient quitter={quitter} />;
 }
 
