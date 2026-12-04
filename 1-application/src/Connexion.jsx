@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from './supabase';
 import { Logo } from './App';
+import { Icone } from './Icones';
 import './connexion.css';
 
 // Comptes fictifs : boutons de remplissage affichés SEULEMENT en local (npm run dev).
@@ -13,11 +14,16 @@ const COMPTES = !import.meta.env.DEV ? [] : [
   ['Fatma Trabelsi', 'fatma@nephroalert.demo'],
   ['Hedi Mansour', 'hedi@nephroalert.demo'],
   ['Salma Jaziri', 'salma@nephroalert.demo'],
+  // Lot D : les comptes du réseau de soins
+  ['Pharmacie', 'pharmacie@nephroalert.demo'],
+  ['Néphrologue', 'nephrologue@nephroalert.demo'],
+  ['Aidant de Fatma', 'aidant@nephroalert.demo'],
 ];
 
 export default function Connexion() {
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
+  const [voirMdp, setVoirMdp] = useState(false);   // afficher le mot de passe en clair
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
 
@@ -58,7 +64,14 @@ export default function Connexion() {
           <label htmlFor="email">E-mail</label>
           <input id="email" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required />
           <label htmlFor="mdp">Mot de passe</label>
-          <input id="mdp" type="password" autoComplete="current-password" value={motDePasse} onChange={e => setMotDePasse(e.target.value)} required />
+          <div className="champ-mdp">
+            <input id="mdp" type={voirMdp ? 'text' : 'password'} autoComplete="current-password" value={motDePasse} onChange={e => setMotDePasse(e.target.value)} required />
+            <button type="button" className="voir-mdp" onClick={() => setVoirMdp(!voirMdp)}
+              aria-label={voirMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={voirMdp}
+              title={voirMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
+              <Icone nom={voirMdp ? 'oeilBarre' : 'oeil'} taille={18} />
+            </button>
+          </div>
           {erreur && <p className="erreur">{erreur}</p>}
           <button className="plein large" disabled={envoi}>{envoi ? 'Connexion…' : 'Se connecter'}</button>
         </form>

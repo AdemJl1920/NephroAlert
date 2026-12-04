@@ -532,3 +532,10 @@ button.carte-demande-avis span { color: var(--encre); display: -webkit-box; -web
 /* Les zones de texte (conversation, avis, ordonnance) : même police et même bord que les autres champs */
 .conversation textarea, .avis-nephro textarea, .avis-reponse textarea { font: inherit; font-size: 14.5px; padding: 12px 14px; border: 1px solid #DCDAE6; border-radius: 14px; background: var(--blanc); }
 .conversation textarea:focus, .avis-nephro textarea:focus, .avis-reponse textarea:focus { outline: 2px solid var(--violet); outline-offset: 1px; }
+
+/* ===================== 20. Connexion : bouton pour afficher le mot de passe ===================== */
+.champ-mdp { position: relative; display: flex; }
+.champ-mdp input { width: 100%; padding-inline-end: 46px; }
+.connexion .voir-mdp { margin: 0; }
+.voir-mdp { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--gris); cursor: pointer; }
+.voir-mdp:hover, .voir-mdp[aria-pressed='true'] { color: var(--teal); background: var(--teal-clair); }
