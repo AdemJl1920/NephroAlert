@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { envoyerRappels, marquerMessagesLus, confirmerRendezVous, annulerRendezVous, deciderRenouvellement } from './donnees';
 import { Avatar } from './Coquille';
 import { Icone } from './Icones';
+import { FenetreVideo, TEXTES_VIDEO_MEDECIN } from './FenetreVideo';
 
 const dateHeure = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const TYPE = { cabinet: 'Au cabinet', video: 'En vidéo' };
-const AVERTISSEMENT = 'Démo : Jitsi est un serveur public, non agréé pour les données de santé.';
+const AVERTISSEMENT = 'Démo : la vidéo passe directement entre les deux appareils (WebRTC chiffré), sans serveur vidéo tiers.';
 const aVenir = r => r.statut === 'confirme' && new Date(r.date_rdv) > new Date(Date.now() - 60 * 60 * 1000);
 
 // Le nombre d'éléments qui attendent le médecin (pour la pastille du menu)
@@ -98,7 +99,7 @@ function DemandeRdv({ r, patient, rafraichir, ouvrir }) {
         ))}
         <button disabled={action.enCours} onClick={() => action.faire(() => annulerRendezVous(r.id, note.trim()))}>Refuser</button>
       </div>
-      {r.type === 'video' && <small className="note">Un lien vidéo Jitsi sera créé à la confirmation. {AVERTISSEMENT}</small>}
+      {r.type === 'video' && <small className="note">La salle vidéo sera ouverte dans Yaqadha à la confirmation. {AVERTISSEMENT}</small>}
       {action.erreur && <p className="erreur">{action.erreur}</p>}
     </li>
   );
@@ -133,14 +134,16 @@ export function DemandesPatient({ patient, rafraichir }) {
   const rdv = patient.rendezVous.filter(r => r.statut === 'demande');
   const renouv = patient.renouvellements.filter(d => d.statut === 'en_attente');
   const prochain = patient.rendezVous.filter(aVenir).sort((a, b) => new Date(a.date_rdv) - new Date(b.date_rdv))[0];
+  const [video, setVideo] = useState(null); // le rendez-vous dont la fenêtre vidéo est ouverte
   if (!rdv.length && !renouv.length && !prochain) return null;
   return (
     <section className="demandes-patient">
       <h2>Demandes du patient</h2>
       {prochain && (
         <p className="rdv-confirme"><Icone nom="calendrier" taille={16} /> Rendez-vous {TYPE[prochain.type].toLowerCase()} le <b>{dateHeure(prochain.date_rdv)}</b>
-          {prochain.lien_video && <> · <a href={prochain.lien_video} target="_blank" rel="noreferrer">Ouvrir la vidéo</a></>}</p>
+          {prochain.lien_video && <> · <button className="lien-patient" onClick={() => setVideo(prochain)}>Ouvrir la vidéo</button></>}</p>
       )}
+      {video && <FenetreVideo rdvId={video.id} role="medecin" titre={patient.nom} t={TEXTES_VIDEO_MEDECIN} onFermer={() => setVideo(null)} />}
       <ul className="demandes">
         {rdv.map(r => <DemandeRdv key={r.id} r={r} patient={patient} rafraichir={rafraichir} />)}
         {renouv.map(d => <DemandeRenouv key={d.id} d={d} patient={patient} rafraichir={rafraichir} />)}
@@ -156,6 +159,7 @@ export function Demandes({ patients, rafraichir, ouvrir }) {
   const messages = patients.filter(p => p.messages.some(m => !m.lu_le));
   const agenda = patients.flatMap(p => p.rendezVous.filter(aVenir).map(r => ({ r, p })))
     .sort((a, b) => new Date(a.r.date_rdv) - new Date(b.r.date_rdv));
+  const [video, setVideo] = useState(null); // { r, p } : la consultation vidéo ouverte
 
   return (
     <div className="page-demandes">
@@ -197,12 +201,13 @@ export function Demandes({ patients, rafraichir, ouvrir }) {
               <b>{dateHeure(r.date_rdv)}</b>
               <button className="lien-patient" onClick={() => ouvrir(p.id)}>{p.nom}</button>
               <span>{r.motif}</span>
-              {r.lien_video ? <a className="bouton plein" href={r.lien_video} target="_blank" rel="noreferrer"><Icone nom="telephone" taille={16} /> Vidéo</a> : <i className="pastille-statut teal">Cabinet</i>}
+              {r.lien_video ? <button className="plein" onClick={() => setVideo({ r, p })}><Icone nom="telephone" taille={16} /> Vidéo</button> : <i className="pastille-statut teal">Cabinet</i>}
             </li>
           ))}
         </ul>
         {agenda.some(({ r }) => r.lien_video) && <small className="note">{AVERTISSEMENT}</small>}
       </section>
+      {video && <FenetreVideo rdvId={video.r.id} role="medecin" titre={video.p.nom} t={TEXTES_VIDEO_MEDECIN} onFermer={() => setVideo(null)} />}
     </div>
   );
 }

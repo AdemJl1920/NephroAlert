@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { marquerLus, envoyerMessage, demanderRendezVous, annulerRendezVous, demanderRenouvellement, tableAbsente } from './donnees';
 import { Icone } from './Icones';
+import { FenetreVideo, TEXTES_VIDEO_PATIENT } from './FenetreVideo';
 
 // Un envoi vers la base qui affiche son erreur au lieu d'échouer en silence
 export function useEnvoi(t) {
@@ -90,6 +91,8 @@ export function RendezVous({ t, moi, rafraichir }) {
   const [c1, setC1] = useState('');
   const [c2, setC2] = useState('');
   const [erreurForm, setErreurForm] = useState('');
+  const [video, setVideo] = useState(null); // le rendez-vous dont la fenêtre vidéo est ouverte
+  const tv = TEXTES_VIDEO_PATIENT[t.locale?.startsWith('ar') ? 'ar' : 'fr'];
   const envoi = useEnvoi(t);
   const maintenant = local(new Date());
   const COULEUR = { demande: 'ambre', confirme: 'teal', passe: 'gris', annule: 'gris' };
@@ -126,8 +129,8 @@ export function RendezVous({ t, moi, rafraichir }) {
                 {r.note_medecin && <small className="note-medecin">{t.motMedecin} : {r.note_medecin}</small>}
                 {e === 'confirme' && r.lien_video && (
                   <>
-                    <a className="bouton plein" href={r.lien_video} target="_blank" rel="noreferrer"><Icone nom="telephone" taille={16} /> {t.rejoindreVideo}</a>
-                    <small className="note">{t.avertissementVideo}</small>
+                    <button className="plein" onClick={() => setVideo(r)}><Icone nom="telephone" taille={16} /> {t.rejoindreVideo}</button>
+                    <small className="note">{tv.note}</small>
                   </>
                 )}
                 {(e === 'demande' || e === 'confirme') && (
@@ -156,12 +159,13 @@ export function RendezVous({ t, moi, rafraichir }) {
           </div>
           <label>{t.creneau1}<input type="datetime-local" min={maintenant} value={c1} onChange={e => setC1(e.target.value)} required /></label>
           <label>{t.creneau2}<input type="datetime-local" min={maintenant} value={c2} onChange={e => setC2(e.target.value)} required /></label>
-          {type === 'video' && <small className="note">{t.avertissementVideo}</small>}
+          {type === 'video' && <small className="note">{tv.note}</small>}
           {(erreurForm || envoi.erreur) && <p className="erreur" role="alert">{erreurForm || envoi.erreur}</p>}
           <button className="plein" disabled={envoi.enCours}>{t.envoyerDemande}</button>
           <small>{t.medecinConfirme}</small>
         </form>
       </section>
+      {video && <FenetreVideo rdvId={video.id} role="patient" titre={video.motif} t={tv} onFermer={() => setVideo(null)} />}
     </div>
   );
 }
