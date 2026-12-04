@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { marquerLus, envoyerMessage, demanderRendezVous, annulerRendezVous, demanderRenouvellement, tableAbsente } from './donnees';
 import { Icone } from './Icones';
-import { FenetreVideo, TEXTES_VIDEO_PATIENT } from './FenetreVideo';
+import { FenetreVideo, TEXTES_VIDEO_PATIENT, CompteRenduVideo } from './FenetreVideo';
 
 // Un envoi vers la base qui affiche son erreur au lieu d'échouer en silence
 export function useEnvoi(t) {
@@ -130,9 +130,10 @@ export function RendezVous({ t, moi, rafraichir }) {
                 {e === 'confirme' && r.lien_video && (
                   <>
                     <button className="plein" onClick={() => setVideo(r)}><Icone nom="telephone" taille={16} /> {t.rejoindreVideo}</button>
-                    <small className="note">{tv.note}</small>
+                    <small className="note">{tv.avertissement}</small>
                   </>
                 )}
+                {r.type === 'video' && (e === 'confirme' || e === 'passe') && <CompteRenduVideo rdvId={r.id} t={tv} />}
                 {(e === 'demande' || e === 'confirme') && (
                   <button className="lien-annuler" disabled={envoi.enCours}
                     onClick={() => envoi.essayer(async () => { await annulerRendezVous(r.id); await rafraichir(); })}>{t.annulerRdv}</button>
@@ -159,7 +160,7 @@ export function RendezVous({ t, moi, rafraichir }) {
           </div>
           <label>{t.creneau1}<input type="datetime-local" min={maintenant} value={c1} onChange={e => setC1(e.target.value)} required /></label>
           <label>{t.creneau2}<input type="datetime-local" min={maintenant} value={c2} onChange={e => setC2(e.target.value)} required /></label>
-          {type === 'video' && <small className="note">{tv.note}</small>}
+          {type === 'video' && <small className="note">{tv.avertissement}</small>}
           {(erreurForm || envoi.erreur) && <p className="erreur" role="alert">{erreurForm || envoi.erreur}</p>}
           <button className="plein" disabled={envoi.enCours}>{t.envoyerDemande}</button>
           <small>{t.medecinConfirme}</small>

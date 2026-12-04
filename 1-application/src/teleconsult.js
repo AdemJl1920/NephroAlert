@@ -5,7 +5,7 @@
 //   (règles RLS sur realtime.messages, fichier 2-base-de-donnees/11_teleconsultation_webrtc.sql)
 //
 // La classe ne connaît pas React : elle reçoit deux balises <video> et signale son état
-// par onEtat(code). Codes : attente, connexion, connecte, instable, echec, parti, raccroche, termine, canal
+// par onEtat(code). Codes : attente, connexion, connecte, instable, echec, parti, raccroche, termine, canal, double
 
 // STUN : aide chaque navigateur à découvrir son adresse publique (gratuit, Google)
 // TURN : relais quand le réseau bloque la connexion directe (4G, wifi d'école…) — facultatif,
@@ -77,6 +77,8 @@ export class Teleconsultation {
 
   // ---------- 3. Qui est dans la salle ? ----------
   #presence() {
+    // Une seule session par participant (cours : « ouvrir la session une seule fois par intervenant »)
+    if ((this.canal.presenceState()[this.userId] || []).length > 1) this.onEtat('double');
     const roles = Object.values(this.canal.presenceState()).flat().map(p => p.role);
     const autreRole = this.role === 'medecin' ? 'patient' : 'medecin';
     const autreLa = roles.includes(autreRole);

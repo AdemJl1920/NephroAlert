@@ -36,3 +36,45 @@
   .fenetre-video { border-radius: 0; height: 100%; }
   .ecrans { aspect-ratio: 3 / 4; }
 }
+
+/* ---------- Règles de télémédecine : pré-acte, acte, post-acte ---------- */
+.fenetre-video header .bouton-urgence {
+  margin-inline-start: auto; background: #DC2626; color: #fff; border-radius: 999px;
+  padding: 6px 12px; font-weight: 600; font-size: .85rem; text-decoration: none; white-space: nowrap;
+}
+.etapes-tc { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.etapes-tc li { padding: 4px 10px; border-radius: 999px; background: var(--violet-clair); color: var(--violet); font-size: .8rem; }
+.etapes-tc li.active { background: var(--violet); color: #fff; }
+.bloc-tc { display: flex; flex-direction: column; gap: 8px; }
+.bloc-tc h3 { margin: 8px 0 0; font-size: 1rem; color: var(--teal); }
+.bloc-tc p { margin: 0; }
+.grille-tc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.infos-tc { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 4px; }
+.form-tc { display: flex; flex-direction: column; gap: 8px; }
+.form-tc label { display: flex; flex-direction: column; gap: 4px; }
+.bloc-tc label.case { flex-direction: row; align-items: flex-start; gap: 8px; }
+.ok-tc { color: var(--teal); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.bandeau-tc { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  background: var(--teal-clair); border-radius: 10px; padding: 8px 12px; }
+.ecrans.cache { display: none; }
+.ecrans.petit { max-width: 360px; aspect-ratio: 4 / 3; }
+.ecrans.petit .video-locale { inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.badge-securite { position: absolute; top: 10px; inset-inline-start: 10px; background: rgba(0,0,0,.55); color: #fff;
+  font-size: .75rem; padding: 4px 8px; border-radius: 999px; }
+.etoiles { display: flex; gap: 4px; }
+.etoiles button { font-size: 1.6rem; background: none; border: 0; color: #D1D5DB; cursor: pointer; padding: 0 2px; }
+.etoiles button.pleine { color: #F59E0B; }
+.compte-rendu-tc { background: var(--violet-clair); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.compte-rendu-tc h3 { color: var(--violet); margin: 0; }
+@media (max-width: 700px) { .grille-tc { grid-template-columns: 1fr; } .ecrans.petit { max-width: none; } }
+/* Les styles généraux de l'app (input de 120 px, labels de formulaire) sont neutralisés dans la fenêtre */
+.fenetre-video .form-tc label { text-align: start; color: var(--encre); font-size: 14px; }
+.fenetre-video .form-tc input:not([type=checkbox]), .fenetre-video .form-tc select, .fenetre-video .form-tc textarea { width: 100%; box-sizing: border-box; }
+.fenetre-video label.case { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; text-align: start; font-size: 14px; color: var(--encre); }
+.fenetre-video label.case input { width: auto; flex: 0 0 auto; margin-top: 3px; padding: 0; }
+.fenetre-video .ok-tc { display: flex; align-items: flex-start; }
+.fenetre-video .bloc-tc .pastille-statut { align-self: flex-start; }
+.fenetre-video .bloc-tc > div { display: flex; flex-direction: column; gap: 8px; }
+.fenetre-video .bloc-tc button { align-self: flex-start; }
+.fenetre-video form.form-tc { align-items: stretch; justify-content: flex-start; text-align: start; }
+.fenetre-video .form-tc label { width: 100%; align-items: stretch; }
