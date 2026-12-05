@@ -9,6 +9,8 @@ import { MesOrdonnances, MaPharmacie, MesAidants } from './ReseauPatient';
 import SEUILS_DEFAUT from './seuilsDefaut.json';
 import { prochainBilan } from './clinique';
 import { supabase } from './supabase';
+import { rechargerSiConnecte, useRetourAuPremierPlan } from './synchro';
+import { notifier, etatPermission, demanderPermission, programmerChaqueJour, annuler, estNatif } from './notifications';
 import { TEXTES } from './textesPatient';
 import { Coquille, EnTete, enTransition } from './Coquille';
 import { Icone } from './Icones';
@@ -45,22 +47,31 @@ export default function Patient({ quitter }) {
   useEffect(() => { derniers.current = { rafraichir, t }; });
   useEffect(() => {
     const canal = supabase.channel('messages-patient')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rappels' }, () => {
-        setAnnonce(derniers.current.t.nouveauMessage);
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rappels' }, ({ new: r }) => {
+        const t = derniers.current.t;
+        setAnnonce(t.nouveauMessage);
+        // Notification du téléphone : le texte du message, ou le rappel rédigé (bilan, tension)
+        notifier(t.nouveauMessage, r.type === 'message' ? r.detail : (t.rappel[r.type]?.(r.detail) ?? ''));
         derniers.current.rafraichir();
       })
       // Lot C : le médecin a confirmé un rendez-vous ou décidé d'un renouvellement
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rendez_vous' }, () => {
         setAnnonce(derniers.current.t.rdvMisAJour);
+        notifier('Yaqadha', derniers.current.t.rdvMisAJour);
         derniers.current.rafraichir();
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'demandes_renouvellement' }, () => {
         setAnnonce(derniers.current.t.renouvMisAJour);
+        notifier('Yaqadha', derniers.current.t.renouvMisAJour);
         derniers.current.rafraichir();
       })
-      .subscribe();
+      // À chaque (re)connexion, on recharge : un message envoyé pendant une coupure n'est jamais renvoyé
+      .subscribe(rechargerSiConnecte(() => derniers.current.rafraichir()));
     return () => { supabase.removeChannel(canal); };
   }, []);
+  useRetourAuPremierPlan(rafraichir); // téléphone déverrouillé, retour dans l'application : on recharge
+  // Dans l'APK, on demande tout de suite l'autorisation d'afficher des notifications (Android 13 et plus)
+  useEffect(() => { if (estNatif) demanderPermission(); }, []);
   useEffect(() => {
     if (!annonce) return;
     const minuteur = setTimeout(() => setAnnonce(''), 5000);
@@ -449,33 +460,44 @@ function Medicaments({ t, moi, date, rafraichir, rappels }) {
   );
 }
 
-// Les rappels de prise : des notifications du navigateur à 8 h, 13 h et 20 h, tant que l'application est ouverte.
-// (Des rappels même application fermée demanderaient un serveur d'envoi « push » : hors du prototype.)
+// Les rappels de prise, à 8 h, 13 h et 20 h :
+// - dans l'APK, confiés à Android (notifications programmées chaque jour) : ils sonnent même application fermée ;
+// - dans le navigateur, des minuteurs qui ne marchent que tant que la page est ouverte.
 const HEURES = { matin: 8, midi: 13, soir: 20 };
+const ID_PRISE = { matin: 801, midi: 802, soir: 803 }; // ids fixes : reprogrammer remplace au lieu d'ajouter
 function useRappelsPrise(moi, t) {
-  const permission = typeof Notification === 'undefined' ? 'denied' : Notification.permission;
+  const [permission, setPermission] = useState('a-demander');
+  useEffect(() => { etatPermission().then(setPermission); }, []);
   const [choisi, setChoisi] = useState(() => { try { return localStorage.getItem('rappelsPrise') === 'oui'; } catch { return false; } });
-  const etat = permission === 'denied' ? 'refuse' : choisi && permission === 'granted' ? 'actif' : 'eteint';
+  const etat = permission === 'refusee' ? 'refuse' : choisi && permission === 'accordee' ? 'actif' : 'eteint';
 
   useEffect(() => {
     if (etat !== 'actif' || !moi?.prescriptions.length) return;
-    const minuteurs = MOMENTS.map(moment => {
+    // Pour chaque moment de la journée, les médicaments à prendre
+    const parMoment = MOMENTS.map(moment => [moment, moi.prescriptions.filter(pr => momentsDe(pr).includes(moment)).map(pr => pr.medicament)]);
+    if (estNatif) {
+      (async () => {
+        await annuler(Object.values(ID_PRISE));
+        for (const [moment, noms] of parMoment) {
+          if (noms.length) await programmerChaqueJour(ID_PRISE[moment], HEURES[moment], t.notifTitre, t.notifCorps(noms.join(', ')));
+        }
+      })().catch(() => { /* programmation impossible : le patient garde la liste dans l'application */ });
+      return;
+    }
+    const minuteurs = parMoment.map(([moment, noms]) => {
       const heure = new Date(); heure.setHours(HEURES[moment], 0, 0, 0);
       const attente = heure - Date.now();
-      const noms = moi.prescriptions.filter(pr => momentsDe(pr).includes(moment)).map(pr => pr.medicament);
-      if (attente <= 0 || !noms.length) return null;
+      if (attente <= 0 || !noms.length || typeof Notification === 'undefined') return null;
       return setTimeout(() => new Notification(t.notifTitre, { body: t.notifCorps(noms.join(', ')), icon: '/icone-192.png' }), attente);
     });
     return () => minuteurs.forEach(m => m && clearTimeout(m));
   }, [etat, moi, t]);
 
   async function activer() {
-    if (typeof Notification === 'undefined') return;
-    const reponse = await Notification.requestPermission();
-    if (reponse === 'granted') {
-      try { localStorage.setItem('rappelsPrise', 'oui'); } catch { /* stockage indisponible */ }
-      setChoisi(true);
-    } else setChoisi(false);
+    const accordee = await demanderPermission();
+    setPermission(accordee ? 'accordee' : 'refusee');
+    try { localStorage.setItem('rappelsPrise', accordee ? 'oui' : 'non'); } catch { /* stockage indisponible */ }
+    setChoisi(accordee);
   }
   return { etat, activer };
 }

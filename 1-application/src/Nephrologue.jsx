@@ -3,6 +3,7 @@
 // Il lit le dossier (bilans, KDIGO, tension, traitements) et répond par écrit. Il ne modifie rien dans le dossier.
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
+import { rechargerSiConnecte, useRetourAuPremierPlan } from './synchro';
 import { chargerTout, repondreAvis } from './donnees';
 import { TableauKdigo, CarteKfre } from './Outils';
 import { Coquille, EnTete, Avatar, couleurDe, enTransition } from './Coquille';
@@ -31,9 +32,10 @@ export default function Nephrologue({ quitter, compte }) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'avis_nephro' }, () => {
         setAnnonce('Nouvelle demande d\'avis'); derniers.current();
       })
-      .subscribe();
+      .subscribe(rechargerSiConnecte(() => derniers.current())); // rattrape ce qui a été manqué pendant une coupure
     return () => { supabase.removeChannel(canal); };
   }, []);
+  useRetourAuPremierPlan(rafraichir);
   useEffect(() => { if (!annonce) return; const m = setTimeout(() => setAnnonce(''), 5000); return () => clearTimeout(m); }, [annonce]);
 
   // Toutes les demandes, avec leur patient

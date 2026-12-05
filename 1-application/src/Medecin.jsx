@@ -7,6 +7,7 @@ import { TableauKdigo, CarteKfre, Simulateur, SyntheseDossier, CourrierNephro } 
 import { TableauDeBord, Journal } from './Pilotage';
 import { dfgCkdEpi } from './clinique';
 import { supabase } from './supabase';
+import { rechargerSiConnecte, useRetourAuPremierPlan } from './synchro';
 import { ImportLabo, Rappels } from './Echanges';
 import { bundleFhir, telechargerJson } from './fhir';
 import { Coquille, EnTete, Avatar, couleurDe, enTransition } from './Coquille';
@@ -95,9 +96,11 @@ export default function Medecin({ quitter }) {
         setAnnonce(`Le néphrologue a répondu pour ${nomDe(a.patient_id)}`);
         recharger();
       })
-      .subscribe();
+      // À chaque (re)connexion, on recharge : ce qui est arrivé pendant une coupure n'est jamais renvoyé
+      .subscribe(rechargerSiConnecte(recharger));
     return () => { clearTimeout(minuteur); supabase.removeChannel(canal); };
   }, []);
+  useRetourAuPremierPlan(rafraichir); // retour sur l'onglet ou dans l'application : on recharge
   useEffect(() => {
     if (!annonce) return;
     const t = setTimeout(() => setAnnonce(''), 6000);

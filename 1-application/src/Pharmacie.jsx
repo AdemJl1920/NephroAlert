@@ -3,6 +3,7 @@
 // Il refait le contrôle néphrotoxique avec le DFG recopié sur l'ordonnance, puis délivre ou refuse (avec un motif).
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
+import { rechargerSiConnecte, useRetourAuPremierPlan } from './synchro';
 import { chargerOrdonnancesPharmacie, traiterOrdonnance } from './donnees';
 import { verifierOrdonnance } from './nephrotoxicite';
 import { Avertissements } from './ReseauMedecin';
@@ -37,9 +38,10 @@ export default function Pharmacie({ quitter, compte }) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ordonnances' }, () => {
         setAnnonce('Nouvelle ordonnance reçue'); setTimeout(() => derniers.current(), 800); // les lignes arrivent juste après
       })
-      .subscribe();
+      .subscribe(rechargerSiConnecte(() => derniers.current())); // rattrape ce qui a été manqué pendant une coupure
     return () => { supabase.removeChannel(canal); };
   }, []);
+  useRetourAuPremierPlan(rafraichir);
   useEffect(() => { if (!annonce) return; const m = setTimeout(() => setAnnonce(''), 5000); return () => clearTimeout(m); }, [annonce]);
 
   const aTraiter = ordonnances?.filter(o => o.statut === 'envoyee') ?? [];
