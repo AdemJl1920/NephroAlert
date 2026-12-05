@@ -12,10 +12,11 @@ import { supabase } from './supabase';
 import { rechargerSiConnecte, useRetourAuPremierPlan } from './synchro';
 import { notifier, etatPermission, demanderPermission, programmerChaqueJour, annuler, estNatif } from './notifications';
 import { TEXTES } from './textesPatient';
-import { Coquille, EnTete, enTransition } from './Coquille';
+import { Coquille, EnTete, Avatar, enTransition } from './Coquille';
 import { Icone } from './Icones';
 import { useMaintenant } from './horloge';
 import './patient.css';
+import './figma.css';
 
 // La langue choisie est gardée sur le téléphone pour la prochaine visite
 function langueDeDepart() {
@@ -205,9 +206,43 @@ export const auDessus = (m, s) => m.systolique >= s.systolique_max || m.diastoli
 const JOUR = 24 * 60 * 60 * 1000;
 const questionnaireDu = moi => !moi?.questionnaires?.length || Date.now() - new Date(moi.questionnaires[0].rempli_le) > 7 * JOUR;
 
+// ---------- Accueil (maquette Figma) : une alerte sur les mesures, et les quatre cartes de mesures ----------
+function AlerteMesure({ titre, detail, action, calme }) {
+  const Balise = action ? 'button' : 'div';
+  return (
+    <Balise className={calme ? 'fg-alerte-mesure calme' : 'fg-alerte-mesure'} onClick={action}>
+      <i className="fg-carre ambre"><Icone nom={calme ? 'coche' : 'cloche'} taille={18} /></i>
+      <span><b>{titre}</b><small>{detail}</small></span>
+    </Balise>
+  );
+}
+
+// Tension, glycémie, poids, créatinine : la dernière valeur et une pastille.
+// La créatinine n'est pas interprétée pour le patient (pas de DFG, pas de stade) : seulement « Dernier résultat ».
+function cartesMesures({ t, moi, date }) {
+  const { derniere, glycemies, poids, seuils } = etat(moi);
+  const bilan = [...moi.bilans].sort((a, b) => new Date(a.date_bilan) - new Date(b.date_bilan)).at(-1);
+  const g = glycemies[0], p0 = poids[0], p1 = poids[1];
+  const nombre = v => String(v).replace('.', ',');
+  return [
+    { titre: t.tensionCourt, icone: 'coeur', unite: 'mmHg',
+      valeur: derniere ? `${derniere.systolique}/${derniere.diastolique}` : '—',
+      pastille: derniere ? (auDessus(derniere, seuils) ? [t.auDessus, 'ambre'] : [t.dansObjectif, 'vert']) : [t.aucuneValeur, 'gris'] },
+    { titre: t.glycemieCourt, icone: 'goutte', unite: 'g/L',
+      valeur: g ? nombre(g.glycemie) : '—',
+      pastille: g ? (Number(g.glycemie) > Number(seuils.glycemie_max) ? [t.auDessus, 'ambre'] : [t.dansNorme, 'vert']) : [t.aucuneValeur, 'gris'] },
+    { titre: t.poidsCourt, icone: 'balance', unite: 'kg',
+      valeur: p0 ? nombre(p0.poids) : '—',
+      pastille: p0 ? (p1 && Math.abs(p0.poids - p1.poids) >= 1 ? [t.enVariation, 'ambre'] : [t.stable, 'vert']) : [t.aucuneValeur, 'gris'] },
+    { titre: t.creatinineCourt, icone: 'journal', unite: 'µmol/L',
+      valeur: bilan?.creatinine ?? '—',
+      pastille: bilan ? [`${t.dernierResultat} · ${date(bilan.date_bilan)}`, 'lilas'] : [t.aucuneValeur, 'gris'] },
+  ];
+}
+
 // ---------- Page Accueil : l'essentiel en un coup d'œil ----------
 function Accueil({ t, moi, date, aller, nonLus }) {
-  const { tensionHaute, bilanAFaire, prochain, derniere, seuils } = etat(moi);
+  const { tensionHaute, bilanAFaire, prochain } = etat(moi);
   return (
     <div className="page-patient">
       {/* Le bandeau violet : la prochaine action à faire */}
@@ -220,33 +255,27 @@ function Accueil({ t, moi, date, aller, nonLus }) {
         <button onClick={() => aller('mesures')}><Icone nom="activite" taille={18} /> {t.mesurerMaintenant}</button>
       </section>
 
-      <div className="grille-patient">
+      {/* Les quatre cartes de mesures, comme la maquette Figma */}
+      <div className="fg-mini-kpis">
+        {cartesMesures({ t, moi, date }).map(c => (
+          <div key={c.titre} className="fg-carte fg-mini">
+            <span className="fg-mini-titre"><i className="fg-carre violet"><Icone nom={c.icone} taille={18} /></i>{c.titre}</span>
+            <p dir="ltr"><b>{c.valeur}</b> <small>{c.unite}</small></p>
+            {c.pastille && <span className={`fg-pastille ${c.pastille[1]}`}>{c.pastille[0]}</span>}
+          </div>
+        ))}
+      </div>
+
+      <div className="fg-accueil">
         <div className="colonne">
-          {tensionHaute && <div className="message urgent"><strong>{t.tensionHauteT}</strong><span>{t.tensionHauteS}</span></div>}
-          {bilanAFaire && <div className="message"><strong>{t.bilanT}</strong><span>{t.bilanS}</span></div>}
-          {!tensionHaute && !bilanAFaire && <div className="message calme"><strong>{t.calmeT}</strong><span>{t.calmeS}</span></div>}
-          {questionnaireDu(moi) && (
-            <button className="message action" onClick={() => aller('questionnaire')}>
-              <strong>{t.questionnaireAFaire}</strong><span>{t.repondre} →</span>
-            </button>
-          )}
-
-          <section className="carte-patient">
-            <h2><Icone nom="coeur" /> {t.derniereTension}</h2>
-            <div className="tension-valeur" dir="ltr">
-              {derniere ? <>{derniere.systolique}<span>/</span>{derniere.diastolique}</> : '—'}
-              <small>{derniere ? `${t.mesureeLe} ${date(derniere.date_mesure)}` : t.aucuneMesure}</small>
-            </div>
-            {derniere && <i className={`pastille-statut ${auDessus(derniere, seuils) ? 'ambre' : 'teal'}`}>{auDessus(derniere, seuils) ? t.auDessus : t.dansObjectif}</i>}
-            <small>{t.objectifTension(seuils.systolique_max, seuils.diastolique_max)}</small>
+          <section className="fg-carte fg-alertes-patient">
+            <h2>{t.alertesMesures}</h2>
+            {tensionHaute && <AlerteMesure titre={t.tensionHauteT} detail={`${t.medecinInforme} · ${t.tensionHauteS}`} />}
+            {bilanAFaire && <AlerteMesure titre={t.bilanT} detail={t.bilanS} />}
+            {questionnaireDu(moi) && <AlerteMesure titre={t.questionnaireAFaire} detail={`${t.repondre} →`} action={() => aller('questionnaire')} />}
+            {!tensionHaute && !bilanAFaire && !questionnaireDu(moi) && <AlerteMesure calme titre={t.calmeT} detail={t.calmeS} />}
+            <p className="fg-info"><Icone nom="utilisateur" taille={16} /> {t.alertesInfo}</p>
           </section>
-
-          {prochainRdv(moi) && (
-            <button className="message action" onClick={() => aller('rdv')}>
-              <strong>{t.prochainRdv} : {new Date(prochainRdv(moi).date_rdv).toLocaleString(t.locale, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</strong>
-              <span>{t.typeRdv[prochainRdv(moi).type]} →</span>
-            </button>
-          )}
 
           <section className="carte-patient prochain">
             <h2><Icone nom="calendrier" /> {t.prochainTitre}</h2>
@@ -258,16 +287,30 @@ function Accueil({ t, moi, date, aller, nonLus }) {
         </div>
 
         <div className="colonne">
-          <section className="carte-patient">
-            <h2><Icone nom="message" /> {t.messagesTitre} {nonLus > 0 && <i className="pastille-statut violet">{nonLus} {t.nouveau}</i>}</h2>
-            {moi.rappels.length === 0 && <p className="vide">{t.aucunMessage}</p>}
-            {moi.rappels.slice(0, 2).map(r => <p key={r.id} className="apercu-message">{t.rappel[r.type](r.detail)}</p>)}
-            {moi.rappels.length > 0 && <button onClick={() => aller('messages')}>{t.voirMessages}</button>}
+          <section className="fg-carte fg-medecin">
+            <h2>{t.messagesTitre} {nonLus > 0 && <i className="pastille-statut violet">{nonLus} {t.nouveau}</i>}</h2>
+            <div className="fg-medecin-qui">
+              <Avatar nom="Médecin traitant" couleur="teal" rond />
+              <span><b>{t.medecinTraitant}</b><small>Yaqadha</small></span>
+            </div>
+            <button className="fg-rdv" onClick={() => aller('rdv')}>
+              <Icone nom="calendrier" taille={18} />
+              <span>
+                <small>{t.prochainRdv}</small>
+                <b>{prochainRdv(moi) ? new Date(prochainRdv(moi).date_rdv).toLocaleString(t.locale, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : t.aucunRdv}</b>
+              </span>
+            </button>
+            {moi.rappels.slice(0, 1).map(r => <p key={r.id} className="apercu-message">{t.rappel[r.type](r.detail)}</p>)}
+            <button className="fg-bouton-contour plein-largeur" onClick={() => aller('messages')}><Icone nom="message" taille={16} /> {t.envoyerMessage}</button>
           </section>
 
-          <section className="conseils">
-            <h2>{t.conseilsTitre}</h2>
-            <ul>{t.conseils.map(([titre, texte]) => <li key={titre}><b>{titre}</b> {texte}</li>)}</ul>
+          <section className="fg-carte fg-conseils">
+            <h2>{t.conseilsJour}</h2>
+            <ul>
+              {t.conseils.map(([titre, texte], i) => (
+                <li key={titre}><i className="fg-carre vert"><Icone nom={['goutte', 'coeur', 'pilule'][i % 3]} taille={18} /></i><span><b>{titre}</b> {texte}</span></li>
+              ))}
+            </ul>
           </section>
         </div>
       </div>

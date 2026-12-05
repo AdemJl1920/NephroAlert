@@ -107,6 +107,13 @@ export const TEXTES = {
     bilanS: 'Une prise de sang et une analyse d\'urine suffisent.',
     calmeT: 'Tout est à jour.',
     calmeS: 'Continuez à mesurer votre tension régulièrement.',
+    // Accueil disposé comme la maquette Figma
+    alertesMesures: 'Alertes sur mes mesures',
+    alertesInfo: 'Ces alertes concernent vos mesures. Votre médecin vous en expliquera la signification.',
+    medecinInforme: 'Votre médecin a été informé',
+    tensionCourt: 'Tension', glycemieCourt: 'Glycémie', poidsCourt: 'Poids', creatinineCourt: 'Créatinine',
+    dansNorme: 'Dans la norme', stable: 'Stable', enVariation: 'En variation', dernierResultat: 'Dernier résultat', aucuneValeur: 'Aucune mesure',
+    medecinTraitant: 'Votre médecin traitant', aucunRdv: 'Aucun rendez-vous prévu', envoyerMessage: 'Envoyer un message', conseilsJour: 'Conseils du jour',
 
     prochainTitre: 'Mon prochain bilan rénal',
     prochainAvant: 'À faire avant le',
@@ -255,6 +262,12 @@ export const TEXTES = {
     bilanS: 'يكفي تحليل دم وتحليل بول.',
     calmeT: 'كل شيء على ما يرام.',
     calmeS: 'واصل قياس ضغط دمك بانتظام.',
+    alertesMesures: 'تنبيهات حول قياساتي',
+    alertesInfo: 'تخصّ هذه التنبيهات قياساتك. سيشرح لك طبيبك معناها.',
+    medecinInforme: 'تم إعلام طبيبك',
+    tensionCourt: 'الضغط', glycemieCourt: 'السكر', poidsCourt: 'الوزن', creatinineCourt: 'الكرياتينين',
+    dansNorme: 'ضمن المعدل', stable: 'مستقر', enVariation: 'متغيّر', dernierResultat: 'آخر نتيجة', aucuneValeur: 'لا يوجد قياس',
+    medecinTraitant: 'طبيبك المعالج', aucunRdv: 'لا يوجد موعد مبرمج', envoyerMessage: 'إرسال رسالة', conseilsJour: 'نصائح اليوم',
 
     prochainTitre: 'تحليل الكلى القادم',
     prochainAvant: 'يجب إجراؤه قبل',

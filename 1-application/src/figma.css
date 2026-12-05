@@ -1,0 +1,228 @@
+/* figma.css : les écrans repris tels quels de la maquette Figma « Yaqadha — Dashboard médecin ».
+   Toutes les classes commencent par « fg- » : elles ne touchent à aucun autre écran. */
+
+.fg-tableau { display: flex; flex-direction: column; gap: 24px; }
+.fg-gris { color: var(--gris); font-size: 13px; margin: 0; }
+
+/* ---------- Indicateurs : icône à gauche, libellé et chiffre à droite ---------- */
+.fg-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.fg-kpi { border-radius: 20px; padding: 26px 28px; color: #fff; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 16px; box-shadow: var(--ombre); min-height: 128px; }
+.fg-kpi i { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 14px; background: rgba(255, 255, 255, .2); display: grid; place-items: center; }
+.fg-kpi span { text-align: right; font-size: 13px; white-space: nowrap; font-weight: 500; color: rgba(255, 255, 255, .92); align-self: end; }
+.fg-kpi b { text-align: right; font-family: var(--titre); font-size: 34px; font-weight: 700; line-height: 1.15; align-self: start; }
+.fg-kpi.teal { background: #0F6E56; }
+.fg-kpi.violet { background: #6C4AB6; }
+.fg-kpi.vert { background: #1D9E75; }
+.fg-kpi.lilas { background: #8E6FD1; }
+
+/* ---------- Cartes blanches ---------- */
+.fg-carte { background: #fff; border-radius: 20px; box-shadow: var(--ombre); padding: 24px; }
+.fg-milieu { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.fg-droite { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* Carte du patient mis en avant */
+.fg-patient { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.fg-avatar-anneau { border: 0; background: none; padding: 7px; border-radius: 50%; box-shadow: inset 0 0 0 6px #6C4AB6; cursor: pointer; margin-bottom: 8px; }
+.fg-avatar-anneau .avatar { width: 92px; height: 92px; font-size: 30px; background: #E1F5EE; color: #0F6E56; }
+.fg-patient h3 { font-size: 18px; margin: 4px 0 0; }
+.fg-anneaux { display: flex; gap: 18px; margin: 14px 0 6px; }
+.fg-anneau { position: relative; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fg-anneau svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+.fg-anneau circle { fill: none; stroke-width: 7; }
+.fg-anneau .fond { stroke: #ECEBF2; }
+.fg-anneau .arc { stroke-linecap: round; }
+.fg-anneau .arc.teal { stroke: #0F6E56; }
+.fg-anneau .arc.violet { stroke: #6C4AB6; }
+.fg-anneau b { position: absolute; top: 0; height: 64px; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+.fg-anneau span { font-size: 12px; color: var(--gris); }
+.fg-activites { align-self: stretch; text-align: left; border-top: 1px solid #ECEBF2; padding-top: 16px; margin-top: 8px; }
+.fg-activites h4 { font-size: 14px; margin: 0 0 12px; }
+.fg-activites ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.fg-activites li { display: flex; gap: 12px; align-items: flex-start; }
+.fg-activites li span { display: flex; flex-direction: column; font-size: 13px; }
+.fg-activites li b { font-weight: 500; }
+.fg-activites li small { color: var(--gris); font-size: 11.5px; margin-top: 2px; }
+.fg-carre { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+.fg-carre.violet { background: #EEE9F8; color: #6C4AB6; }
+
+/* Pastilles */
+.fg-pastille { display: inline-block; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px; }
+.fg-pastille.ambre { background: #FAEEDA; color: #8A5A12; }
+.fg-pastille.rose { background: #FBE6E6; color: #A33A3A; }
+.fg-pastille.vert { background: #E1F5EE; color: #0F6E56; }
+
+/* Courbe */
+.fg-carte-tete { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.fg-carte-tete h3 { font-size: 17px; margin: 0; }
+.fg-legende { display: flex; align-items: center; gap: 18px; font-size: 13px; }
+.fg-legende span { display: flex; align-items: center; gap: 7px; }
+.fg-legende i { width: 9px; height: 9px; border-radius: 50%; }
+.fg-legende i.teal { background: #0F6E56; }
+.fg-legende i.violet { background: #6C4AB6; }
+.fg-legende select { border-radius: 12px; padding: 8px 12px; font-size: 13px; background: #fff; }
+.fg-courbe svg { width: 100%; height: auto; display: block; }
+.fg-grille { stroke: #ECEBF2; stroke-width: 1; }
+.fg-axe { font-size: 11px; fill: #6B6880; }
+.fg-trace { fill: none; stroke-width: 3; stroke-linecap: round; }
+.fg-trace.teal { stroke: #0F6E56; }
+.fg-trace.violet { stroke: #6C4AB6; }
+.fg-repere { stroke: #6B6880; stroke-dasharray: 4 4; stroke-width: 1; }
+.fg-point { fill: #fff; stroke: #0F6E56; stroke-width: 3; }
+.fg-bulle { fill: #fff; stroke: #ECEBF2; filter: drop-shadow(0 4px 10px rgba(30, 27, 46, .08)); }
+.fg-bulle-titre { font-size: 11px; fill: #6B6880; }
+.fg-bulle-texte { font-size: 12px; font-weight: 500; fill: #1E1B2E; }
+.fg-puce.teal { fill: #0F6E56; }
+.fg-puce.violet { fill: #6C4AB6; }
+
+/* En-têtes de section */
+.fg-section-tete { display: flex; justify-content: space-between; align-items: center; }
+.fg-section-tete h2 { font-size: 18px; margin: 0; }
+.fg-lien { border: 0; background: none; color: #6C4AB6; font-weight: 600; font-size: 13px; padding: 0; cursor: pointer; }
+.fg-voir-tout { display: flex; align-items: center; gap: 8px; border: 1.5px solid #6C4AB6; color: #6C4AB6; background: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 500; font-size: 13px; }
+
+/* Cartes d'alerte */
+.fg-alertes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.fg-alerte { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.fg-alerte-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fg-lien-patient { border: 0; background: none; padding: 0; text-align: left; display: flex; flex-direction: column; cursor: pointer; }
+.fg-lien-patient small { font-size: 11.5px; color: var(--gris); }
+.fg-lien-patient b { font-size: 16px; color: var(--encre); }
+.fg-carre-plein { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
+.fg-carre-plein.violet { background: #6C4AB6; }
+.fg-carre-plein.teal { background: #0F6E56; }
+.fg-risque { color: #6C4AB6; font-weight: 600; font-size: 14px; margin: 0; }
+.fg-motif { font-size: 12.5px; color: var(--gris); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.fg-alerte-pied { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 4px; }
+.fg-valider { background: #0F6E56; color: #fff; border: 0; border-radius: 12px; padding: 10px 18px; font-weight: 600; font-size: 13px; cursor: pointer; }
+.fg-valider:hover { background: #0B5A46; }
+
+/* Patients prioritaires */
+.fg-prioritaires { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.fg-prioritaire { display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; text-align: left; cursor: pointer; }
+.fg-prioritaire .avatar { width: 44px; height: 44px; border-radius: 10px; font-size: 14px; flex: none; }
+.fg-prioritaire .avatar.teal { background: #0F6E56; color: #fff; }
+.fg-prioritaire .avatar.violet { background: #6C4AB6; color: #fff; }
+.fg-prioritaire span { display: flex; flex-direction: column; min-width: 0; }
+.fg-prioritaire b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fg-prioritaire small { font-size: 12px; margin-top: 3px; }
+.fg-prioritaire small.teal { color: #0F6E56; }
+.fg-prioritaire small.violet { color: #6C4AB6; }
+
+/* Le reste du tableau de bord (niveaux de risque, stades, alertes urgentes), sous la partie maquette */
+.fg-detail-titre { font-size: 18px; margin: 12px 0 0; }
+
+/* Écrans moyens et téléphone */
+@media (max-width: 1200px) {
+  .fg-milieu { grid-template-columns: 1fr; }
+  .fg-prioritaires { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .fg-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fg-kpi { padding: 16px; min-height: 0; column-gap: 10px; }
+  .fg-kpi i { width: 40px; height: 40px; }
+  .fg-kpi b { font-size: 26px; }
+  .fg-kpi span { font-size: 12px; white-space: normal; }
+  .fg-alertes { grid-template-columns: 1fr; }
+  .fg-prioritaires { grid-template-columns: 1fr 1fr; }
+  .fg-legende { gap: 10px; flex-wrap: wrap; }
+}
+
+/* ---------- Dossier patient (écran « 04 · Dossier patient ») ---------- */
+.fg-dossier-tete { display: flex; align-items: center; gap: 22px; margin-bottom: 24px; flex-wrap: wrap; }
+.fg-dossier-tete .avatar { width: 76px; height: 76px; font-size: 26px; background: #E1F5EE; color: #0F6E56; }
+.fg-dossier-identite { flex: 1; min-width: 220px; }
+.fg-dossier-identite h1 { font-size: 26px; margin: 0 0 4px; }
+.fg-dossier-identite p { margin: 0 0 10px; color: var(--gris); font-size: 13.5px; }
+.fg-pastilles { display: flex; gap: 8px; flex-wrap: wrap; }
+.fg-pastille.lilas { background: #EEE9F8; color: #6C4AB6; }
+.fg-pastille.gris { background: #F0EFF5; color: #6B6880; }
+.fg-dossier-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.fg-bouton-contour, .fg-bouton-plein { display: inline-flex; align-items: center; gap: 8px; border-radius: 14px; padding: 12px 20px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.fg-bouton-contour { background: #fff; border: 1.5px solid #6C4AB6; color: #6C4AB6; }
+.fg-bouton-contour.neutre { border-color: #DCDAE6; color: var(--encre); }
+.fg-bouton-plein { background: #0F6E56; border: 1.5px solid #0F6E56; color: #fff; }
+.fg-bouton-plein:hover:not(:disabled) { background: #0B5A46; }
+.fg-bouton-plein:disabled { opacity: .55; cursor: default; }
+
+.fg-mini-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.fg-mini { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.fg-mini p { margin: 0; }
+.fg-mini p b { font-family: var(--titre); font-size: 28px; font-weight: 600; }
+.fg-mini p small { color: var(--gris); font-size: 12.5px; }
+
+.fiche .fg-historique table { margin: 8px 0 0; }
+.fiche .fg-historique th { background: #F5F6F8; border-bottom: 0; padding: 10px 12px; }
+.fiche .fg-historique th:first-child { border-radius: 10px 0 0 10px; }
+.fiche .fg-historique th:last-child { border-radius: 0 10px 10px 0; }
+.fiche .fg-historique td { padding: 14px 12px; border-bottom: 1px solid #ECEBF2; }
+
+.fiche section.fg-alerte-ia { background: #fff; }
+.fg-alerte-ia h2 { margin: 0; }
+.fg-grand-score { font-family: var(--titre); font-size: 44px; font-weight: 700; color: #6C4AB6; margin: 8px 0 2px; line-height: 1.1; }
+.fg-grand-score.petit { font-size: 28px; }
+.fg-barre-seuil { position: relative; height: 8px; background: #ECEBF2; border-radius: 999px; margin: 16px 0 6px; }
+.fg-barre-seuil .rempli { position: absolute; inset: 0 auto 0 0; background: #6C4AB6; border-radius: 999px; }
+.fg-barre-seuil .repere { position: absolute; top: -5px; width: 2px; height: 18px; background: #1E1B2E; }
+.fg-barre-echelle { position: relative; display: flex; justify-content: space-between; font-size: 11px; color: var(--gris); height: 16px; }
+.fg-barre-echelle b { position: absolute; transform: translateX(-50%); font-weight: 600; color: var(--encre); }
+.fg-facteurs { border-top: 1px solid #ECEBF2; margin-top: 16px; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.fg-facteurs h3 { font-size: 14px; margin: 0 0 4px; }
+.fg-facteur { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 13px; }
+.fg-facteur b.hausse { color: #6C4AB6; }
+.fg-facteur b.baisse { color: #0F6E56; }
+.fg-piste { grid-column: 1 / -1; height: 7px; background: #ECEBF2; border-radius: 999px; overflow: hidden; }
+.fg-piste span { display: block; height: 100%; border-radius: 999px; }
+.fg-piste span.hausse { background: #8E6FD1; }
+.fg-piste span.baisse { background: #1D9E75; }
+.fg-info { display: flex; gap: 10px; align-items: flex-start; background: #EEE9F8; color: #6C4AB6; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin: 16px 0 0; }
+.fg-deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.fg-deux-boutons button { justify-content: center; }
+.fg-kfre { margin-top: 12px; }
+
+@media (max-width: 760px) {
+  .fg-mini-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fg-dossier-actions { width: 100%; }
+}
+/* Le KFRE (MRC déjà présente) affiché dans la carte blanche : couleurs foncées */
+.fg-kfre .kfre { border-top-color: #ECEBF2; }
+.fg-kfre .kfre p { color: var(--encre); }
+.fg-kfre .kfre-chiffres b { color: #A33A3A; }
+.fg-kfre .kfre-chiffres span, .fg-kfre .kfre small { color: var(--gris); }
+/* Courbe du DFG : le seuil 60 en violet pointillé, comme la maquette */
+.fiche .courbe .seuil { stroke: #6C4AB6; stroke-dasharray: 6 5; }
+
+/* ---------- Accueil patient (écran « 09 · Patient · Accueil ») ---------- */
+.fg-mini-titre { display: flex; align-items: center; gap: 10px; color: var(--gris); font-size: 13px; }
+.fg-carre.vert { background: #E1F5EE; color: #0F6E56; }
+.fg-carre.ambre { background: #FAEEDA; color: #8A5A12; }
+.fg-accueil { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.fg-accueil .colonne { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.fg-accueil h2 { font-size: 16px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.fg-alertes-patient { display: flex; flex-direction: column; gap: 12px; }
+.fg-alertes-patient h2 { margin-bottom: 2px; }
+.fg-alerte-mesure { display: flex; gap: 14px; align-items: flex-start; background: #FCF7EE; border: 0; border-radius: 14px; padding: 14px 16px; text-align: start; font: inherit; color: inherit; }
+button.fg-alerte-mesure { cursor: pointer; }
+button.fg-alerte-mesure:hover { background: #F8EEDB; }
+.fg-alerte-mesure.calme { background: #EFF8F4; }
+.fg-alerte-mesure.calme .fg-carre { background: #E1F5EE; color: #0F6E56; }
+.fg-alerte-mesure span { display: flex; flex-direction: column; gap: 4px; }
+.fg-alerte-mesure b { font-weight: 500; font-size: 14px; }
+.fg-alerte-mesure small { color: var(--gris); font-size: 12px; }
+.fg-alertes-patient .fg-info { margin-top: 0; }
+.fg-medecin { display: flex; flex-direction: column; gap: 14px; }
+.fg-medecin h2 { margin: 0; }
+.fg-medecin-qui { display: flex; align-items: center; gap: 12px; }
+.fg-medecin-qui .avatar { width: 48px; height: 48px; background: #E1F5EE; color: #0F6E56; }
+.fg-medecin-qui span { display: flex; flex-direction: column; }
+.fg-medecin-qui small { color: var(--gris); font-size: 12px; }
+.fg-rdv { display: flex; align-items: center; gap: 12px; background: #F5F6F8; border: 0; border-radius: 14px; padding: 14px 16px; text-align: start; color: #6C4AB6; cursor: pointer; font: inherit; }
+.fg-rdv span { display: flex; flex-direction: column; color: var(--encre); }
+.fg-rdv small { color: var(--gris); font-size: 11.5px; }
+.fg-rdv b { font-size: 13.5px; }
+.fg-bouton-contour.plein-largeur { width: 100%; justify-content: center; }
+.fg-conseils ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.fg-conseils li { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+.fg-conseils li b { font-weight: 600; }
+@media (max-width: 900px) { .fg-accueil { grid-template-columns: 1fr; } }
+.page-patient > .fg-mini-kpis { margin-bottom: 0; }
+.fg-medecin-qui .avatar, .fg-avatar-anneau .avatar, .fg-dossier-tete .avatar { display: grid; place-items: center; line-height: 1; }

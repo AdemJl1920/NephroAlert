@@ -34,7 +34,8 @@ function Barres({ lignes, total }) {
 }
 
 // urgences : le panneau « Alertes urgentes », fourni par Medecin.jsx, affiché à droite
-export function TableauDeBord({ patients, urgences }) {
+// detail : affiché sous la partie « maquette Figma » (TableauFigma) : on saute le titre et les indicateurs
+export function TableauDeBord({ patients, urgences, detail }) {
   const aRisque = patients.filter(p => p.analyse.faits.aRisque);
   const aJour = aRisque.filter(p => p.analyse.faits.aUnBilan && p.analyse.faits.joursDepuisBilan <= 365).length;
   const alertes = patients.flatMap(p => p.alertes);
@@ -59,6 +60,7 @@ export function TableauDeBord({ patients, urgences }) {
 
   return (
     <>
+      {detail ? <h2 className="fg-detail-titre">Population suivie</h2> : <>
       <h1>Tableau de bord</h1>
       <p className="resume">Vue d'ensemble de la population suivie : dépistage, niveaux de risque et alertes.</p>
 
@@ -69,6 +71,7 @@ export function TableauDeBord({ patients, urgences }) {
         <div className="attention"><i className="kpi-icone"><Icone nom="cloche" taille={26} /></i><b>{compte('en_attente')}</b><span>alertes à décider</span></div>
         <div><i className="kpi-icone"><Icone nom="coche" taille={26} /></i><b>{compte('validee')}</b><span>alertes validées</span><small>{compte('rejetee')} rejetées</small></div>
       </div>
+      </>}
 
       <div className="liste-grille">
       <div className="grille-pilotage">

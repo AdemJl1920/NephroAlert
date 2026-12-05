@@ -5,6 +5,8 @@ import './urgences.css';
 import { Evaluation, Regles, Cohorte } from './Explications';
 import { TableauKdigo, CarteKfre, Simulateur, SyntheseDossier, CourrierNephro } from './Outils';
 import { TableauDeBord, Journal } from './Pilotage';
+import { TableauFigma } from './TableauFigma';
+import { EnteteDossier, IndicateursDossier, HistoriqueMesures, CarteAlerteIA } from './DossierFigma';
 import { dfgCkdEpi } from './clinique';
 import { supabase } from './supabase';
 import { rechargerSiConnecte, useRetourAuPremierPlan } from './synchro';
@@ -160,7 +162,16 @@ export default function Medecin({ quitter }) {
           ouvrir={id => enTransition(() => { setChoisi(id); window.scrollTo(0, 0); })} />
       )}
       {vue === 'patients' && patient && <Fiche patient={patient} retour={() => enTransition(() => setChoisi(null))} rafraichir={rafraichir} />}
-      {vue === 'tableau' && patients && <TableauDeBord patients={patients} urgences={<AlertesUrgentes patients={patients} ouvrir={ouvrirDepuis} />} />}
+      {vue === 'tableau' && patients && (
+        <>
+          {/* Le haut du tableau de bord, comme la maquette Figma ; le détail de la population en dessous */}
+          <TableauFigma patients={patients} ouvrir={ouvrirDepuis}
+            decider={async (id, s) => { await deciderAlerte(id, s); await rafraichir(); }}
+            voirAlertes={() => aller('patients', () => { setChoisi(null); setFiltre('attente'); })}
+            voirPatients={() => aller('patients', () => setChoisi(null))} />
+          <TableauDeBord detail patients={patients} urgences={<AlertesUrgentes patients={patients} ouvrir={ouvrirDepuis} />} />
+        </>
+      )}
       {vue === 'demandes' && patients && <Demandes patients={patients} rafraichir={rafraichir} ouvrir={ouvrirDepuis} />}
       {vue === 'journal' && patients && <Journal patients={patients} ouvrir={ouvrirDepuis} />}
       {vue === 'rappels' && patients && <Rappels patients={patients} rafraichir={rafraichir} />}
@@ -325,11 +336,12 @@ function Fiche({ patient, retour, rafraichir }) {
   const [creat, setCreat] = useState('');
   const [rac, setRac] = useState('');
   const [hba1c, setHba1c] = useState('');
-  const { score, niveau, ia, faits } = patient.analyse;
+  const { ia, faits } = patient.analyse;
   // Le DFG est calculé pendant la saisie (CKD-EPI 2021, avec l'âge et le sexe du patient)
   const dfgCalcule = Number(creat) > 0 ? dfgCkdEpi(Number(creat), patient.age, patient.sexe) : null;
 
   async function decider(id, statut) { await deciderAlerte(id, statut); await rafraichir(); }
+  // (decider sert aussi à l'en-tête et à la carte « Alerte IA »)
   async function envoyerBilan(e) {
     e.preventDefault();
     await ajouterBilan(patient.id, { creatinine: Number(creat), dfg: dfgCalcule, rac: Number(rac), hba1c: hba1c ? Number(hba1c) : null });
@@ -340,35 +352,19 @@ function Fiche({ patient, retour, rafraichir }) {
   return (
     <>
       <button className="retour" onClick={retour}>Tous les patients</button>
-      <header className="fiche-tete">
-        <Avatar nom={patient.nom} couleur={couleurDe(patient.id)} grand />
-        <div className="fiche-identite">
-          <h1>{patient.nom}</h1>
-          <p>
-            <span>{patient.age} ans · {patient.sexe === 'F' ? 'Femme' : 'Homme'}</span>
-            <span className="puces">{terrain(patient).map(t => <i key={t}>{t}</i>)}</span>
-          </p>
-        </div>
-        <button className="export-fhir" onClick={() => telechargerJson(bundleFhir(patient), `${patient.nom.replace(/\s+/g, '-')}.fhir.json`)}>
-          Exporter le dossier (FHIR)
-        </button>
-      </header>
+      <EnteteDossier patient={patient} decider={decider}
+        versCourrier={() => document.getElementById('courrier-nephro')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        exporter={() => telechargerJson(bundleFhir(patient), `${patient.nom.replace(/\s+/g, '-')}.fhir.json`)} />
+      <IndicateursDossier patient={patient} />
 
       <div className="fiche">
         <div className="fiche-gauche">
         <section className="fiche-courbe">
-          <h2>Débit de filtration glomérulaire</h2>
+          <div className="fg-carte-tete">
+            <h2>DFG sur 12 mois</h2>
+            <div className="fg-legende"><span><i className="teal" />DFGe (mL/min)</span><span><i className="violet" />Seuil stade 3a (60)</span></div>
+          </div>
           <Courbe bilans={patient.bilans} />
-          {patient.bilans.length > 0 && (
-            <table>
-              <thead><tr><th>Date</th><th>DFG</th><th>RAC (mg/g)</th><th>HbA1c (%)</th></tr></thead>
-              <tbody>
-                {[...patient.bilans].reverse().map(b => (
-                  <tr key={b.id}><td>{b.date_bilan}</td><td>{b.dfg}</td><td>{b.rac}</td><td>{b.hba1c ?? ''}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
           <form onSubmit={envoyerBilan} className="form-bilan">
             <label>Nouveau résultat du laboratoire</label>
             <input type="number" placeholder="Créatinine (µmol/L)" min="20" max="1500" value={creat} onChange={e => setCreat(e.target.value)} required />
@@ -380,6 +376,7 @@ function Fiche({ patient, retour, rafraichir }) {
             </small>
           </form>
         </section>
+        <HistoriqueMesures bilans={patient.bilans} />
 
         <TableauKdigo dfg={faits.dfg} rac={faits.rac} />
         {ia.statut === 'calcule' && <Simulateur key={`${patient.id}-${faits.dfg}`} patient={patient} dfg={faits.dfg} />}
@@ -404,18 +401,15 @@ function Fiche({ patient, retour, rafraichir }) {
         </section>
         <OrdonnanceElectronique key={`ordonnance-${patient.id}`} patient={patient} rafraichir={rafraichir} />
         <AvisNephrologue key={`avis-${patient.id}`} patient={patient} rafraichir={rafraichir} />
-        <CourrierNephro key={patient.id} patient={patient} />
+        <div id="courrier-nephro"><CourrierNephro key={patient.id} patient={patient} /></div>
         </div>
 
         <aside className="fiche-cote">
-          <section className={`score ${niveau}`}>
-            <h2>Risque de MRC à 4 ans</h2>
-            {score !== null && <div className="score-valeur">{String(score).replace('.', ',')}<small>%</small></div>}
-            {ia.statut === 'mrc_presente' && <p className="score-mot">Le DFG est déjà sous 60 : le modèle ne s'applique plus, ce sont les règles KDIGO qui suivent ce patient.</p>}
-            {ia.statut === 'mrc_presente' && <CarteKfre patient={patient} dfg={faits.dfg} rac={faits.rac} />}
-            {ia.statut === 'pas_de_bilan' && <p className="score-mot">Aucun bilan : prescrire DFG + RAC pour calculer le risque.</p>}
-            {ia.statut === 'calcule' && <Explication ia={ia} />}
-          </section>
+          <CarteAlerteIA patient={patient} decider={decider} enPlus={<>
+            {ia.statut === 'mrc_presente' && <p className="fg-gris">Le DFG est déjà sous 60 : le modèle ne s'applique plus, ce sont les règles KDIGO qui suivent ce patient.</p>}
+            {ia.statut === 'mrc_presente' && <div className="fg-kfre"><CarteKfre patient={patient} dfg={faits.dfg} rac={faits.rac} /></div>}
+            {ia.statut === 'pas_de_bilan' && <p className="fg-gris">Aucun bilan : prescrire DFG + RAC pour calculer le risque.</p>}
+          </>} />
 
           <DemandesPatient key={`demandes-${patient.id}`} patient={patient} rafraichir={rafraichir} />
           <ConversationMedecin key={`message-${patient.id}`} patient={patient} rafraichir={rafraichir} />
@@ -424,29 +418,6 @@ function Fiche({ patient, retour, rafraichir }) {
 
         </aside>
       </div>
-    </>
-  );
-}
-
-// Pourquoi ce chiffre : chaque barre montre ce qu'une variable ajoute (vers la droite)
-// ou retire (vers la gauche) au risque, par rapport au patient moyen de la cohorte.
-function Explication({ ia }) {
-  const max = Math.max(...ia.contributions.map(c => Math.abs(c.effet)), 0.01);
-  return (
-    <>
-      <p>Ce qui pèse, comparé au patient moyen</p>
-      <ul className="contributions">
-        {ia.contributions.map(c => (
-          <li key={c.variable}>
-            <span>{c.texte}</span>
-            <span className="axe-effet">
-              <span className={c.effet >= 0 ? 'hausse' : 'baisse'}
-                style={{ width: `${(Math.abs(c.effet) / max) * 50}%` }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-      {ia.remplacees.length > 0 && <p className="remplace">Donnée manquante remplacée : {ia.remplacees.join(', ')}.</p>}
     </>
   );
 }
